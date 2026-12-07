@@ -324,7 +324,20 @@ Code: temp clone at %TEMP%\flowbiz-src moved to 3c39c7e, copied in with robocopy
 **Checks:** Playwright screenshots (1280 px and 390 px, no horizontal scroll) reviewed. Banned-claims test extended (no "answer anything", "24/7", guarantees, percentages, prices).
 **Migrations:** none. Database untouched.
 **Linux:** `python manage.py test tests` -> **111 tests, OK**.
-**Windows:** pending (run 4).
+**Windows:** run 4 PASSED (see next entry).
+
+## Windows verification run 4 (Derrick's PC, 7 Dec 2026, code 6e15d77): PASSED
+
+- Temp clone moved to 6e15d77; robocopy exit 3 (38 copied, 0 failed, nothing purged; .env, .env.example, data, demo_data, .venv excluded). No git command in the FLOWBIZ folder.
+- `backup_db` -> data\backups\flowbiz-20261207-164035.sqlite3 (integrity ok).
+- `migrate`: no migrations to apply. `check`: no issues.
+- `python manage.py test tests` -> **111 tests, OK** (83.1 s).
+- `restore_db` to a copy: data\restore-test\restored-20261207-164432.sqlite3, integrity ok, counts match, active database untouched.
+- Public preview mode (demo DB rebuilt, 4 synthetic demos): 15 public routes 200 (home, products, 4 product pages, how it works, about, FAQ, contact, demo, 4 demo scenes). 404 for /services/receivables-admin/, /demo/receivables-admin/, /demo/tour/, /services/whatsapp-conversion/, /admin/, /site-content/.
+- Normal mode: / -> 302 to /admin/login/?next=/; /services/ -> 404. (PowerShell 5.1 Invoke-WebRequest cannot stop at a redirect; checked with a raw HttpWebRequest.)
+- `db_status`: integrity ok, 1 user, 0 unapplied migrations, DEBUG off, demo mode off.
+- Not checked on Windows: a visual walk-through in a browser (screenshots were reviewed on Linux).
+- This entry was committed after the run (doc-only); it reaches the PC with the next copy.
 
 **Known gaps:** no agent runtime or integrations exist (by design until approved); internal service packs and proposal drafts still use legacy wording (decision 8 in the Launch Book); workflow assessments and synthetic test runs have no dedicated app record (guide gives workarounds).
 

@@ -126,7 +126,7 @@ Real AI providers; any sending, publishing or posting; account connections and i
 
 ## 15. Verification (7 Dec 2026)
 
-**Website release (7 Dec 2026, later):** Linux `python manage.py test tests` -> 108 tests, OK. Windows: see the Build Log entry for this release.
+**AI agents website and guide release (6e15d77):** Linux 111 tests OK. Windows run 4 on Derrick's PC: backup, no migrations, 111 tests OK, restore to a copy OK, public and normal-mode route checks OK.
 **Linux (cloud sandbox, Python 3.13, Django 5.2.20), readiness release:** `python manage.py test tests` -> 100 tests, OK. Manual checks: demo mode refuses the operational DB and admin; showcase and tour screenshots at desktop and phone width; pricing worksheet recalculated with 0 formula errors; migrations exercised on a scratch database after a backup.
 **Windows (Derrick's PC, Python 3.12.10):** run 1 found a file-lock bug in backup/restore (fixed). Run 2 on this release (f431a54): backup, migrations, seeds, Django checks, 100 tests OK, restore to a copy with matching counts, and demo mode on its own database, all passed. Real database preserved.
 
