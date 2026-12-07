@@ -103,3 +103,11 @@ class ReviewAndPreviewTests(FlowbizTestCase):
         self.assertEqual(real.context_data_class, "personal")
         self.assertIn("STOP", admin.prompt_box(real))
         self.assertIn("Highest data class", admin.context_preview(real))
+
+    def test_provenance_and_audit_shown(self):
+        admin = AgentTaskAdmin(AgentTask, None)
+        t = self.ready()
+        self.assertIn("synthetic", admin.provenance(t))
+        self.assertIn("lead:", admin.provenance(t))
+        trail = admin.audit_trail(t)
+        self.assertIn("agent_task_created", trail)

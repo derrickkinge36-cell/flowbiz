@@ -1,0 +1,51 @@
+{% extends "showcase/base.html" %}
+{% block title %}Tour step {{ step }}: {{ title }} | FLOWBIZ demo{% endblock %}
+{% block content %}
+<p><a href="/demo/">All services</a></p>
+<nav aria-label="Tour steps"><ol style="display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;padding-left:0;list-style:none">
+{% for n, t in steps %}<li>{% if n == step %}<strong aria-current="step">{{ n }}. {{ t }}</strong>{% else %}<a href="/demo/tour/{{ n }}/">{{ n }}. {{ t }}</a>{% endif %}</li>{% endfor %}
+</ol></nav>
+<h1>Step {{ step }} of {{ steps|length }}: {{ title }}</h1>
+{% if not client %}<p>No demo data loaded. Run <code>python manage.py demo_reset</code> in demo mode.</p>{% else %}
+<p class="muted">Fictional business: {{ client }}. WhatsApp Revenue Conversion.</p>
+
+{% if step == 1 %}
+<p>We start with a conversation, not a pitch. The problem in the owner's words (fictional): <strong>{{ brief.problem|default:"Evening enquiries go unanswered." }}</strong></p>
+<p>Questions we ask:</p><p>{{ pack.intake_questions }}</p>
+<p class="muted">Not a fit if: {{ pack.exclusions }}</p>
+{% elif step == 2 %}
+<p>If it fits, we write a short scope and a time-limited pilot brief. Terms stay open until agreed in writing.</p>
+<div class="table-scroll"><table><tbody>
+<tr><th scope="row">Scope</th><td>{{ brief.scope_summary }}</td></tr>
+<tr><th scope="row">Included</th><td>{{ brief.included_work }}</td></tr>
+<tr><th scope="row">Not included</th><td>{{ brief.excluded_work }}</td></tr>
+<tr><th scope="row">Duration</th><td>{{ brief.duration }}</td></tr>
+<tr><th scope="row">Price</th><td>{{ brief.get_price_status_display }}</td></tr>
+<tr><th scope="row">Data</th><td>{{ brief.data_handling }}</td></tr>
+</tbody></table></div>
+{% elif step == 3 %}
+<p>No data is touched until each gate is passed by a named approver.</p>
+<ul>{% for label, done in gates %}<li class="{% if done %}ok{% else %}no{% endif %}">{{ label }}</li>{% endfor %}</ul>
+{% elif step == 4 %}
+<p>Before changing anything we measure. Two weeks of enquiries, counts only: no names, numbers or messages.</p>
+<ul><li>Enquiries in the sample: {{ baseline.n }}</li><li>Median first reply: {{ baseline.median|default:"not measured" }} minutes</li><li>Never answered: {{ baseline.unanswered }}</li><li>Followed up: {{ baseline.followed }}</li></ul>
+{% elif step == 5 %}
+<p>The work follows a written workflow. Each task passes QA and review.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">Task</th><th scope="col">State</th></tr></thead><tbody>
+{% for t in tasks %}<tr><td>{{ t.step_order }}</td><td>{{ t.title }}</td><td>{{ t.get_state_display }}</td></tr>{% endfor %}</tbody></table></div>
+{% elif step == 6 %}
+<p>Every outgoing message is a draft until a named person approves the exact text and channel. A human sends it.</p>
+{% for a in approvals %}<div class="card" style="margin-bottom:.75rem"><p style="margin-top:0"><strong>{{ a.action|capfirst }}</strong> via {{ a.channel }}. <span class="tag">{{ a.status }}</span></p><p style="margin-bottom:0">{{ a.payload }}</p></div>{% endfor %}
+{% elif step == 7 %}
+<p>Each week we record hours spent and the client's feedback in their words.</p>
+<ul>{% for c in checkins %}<li>Week ending {{ c.week_ending|date:"d M" }}: {{ c.delivery_hours }} hours. "{{ c.client_feedback }}"</li>{% empty %}<li>No check-ins</li>{% endfor %}</ul>
+{% elif step == 8 %}
+<p>A draft weekly report, built from records. A person reads and sends it.</p>
+<pre class="report">{{ report }}</pre>
+{% elif step == 9 %}
+<p>At the end the client decides: stop, extend, or continue as paid by separate agreement. Closing needs every item below.</p>
+<ul>{% for name, ok in exit %}<li class="{% if ok %}ok{% else %}no{% endif %}">{{ name }}</li>{% endfor %}</ul>
+{% endif %}
+{% endif %}
+<p style="margin-top:2rem">{% if prev %}<a href="/demo/tour/{{ prev }}/">&larr; Previous</a>{% endif %}{% if prev and next %} &nbsp;|&nbsp; {% endif %}{% if next %}<a href="/demo/tour/{{ next }}/">Next &rarr;</a>{% else %}<a href="/demo/">Back to all services</a>{% endif %}</p>
+{% endblock %}

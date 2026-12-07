@@ -7,7 +7,7 @@ from core.sales_views import meeting_prep, proposal_draft
 from core.views import dashboard, review_queue
 from core.workspace_views import billing_report, client_workspace, knowledge_history, lead_summary, retention_queue
 from reports.views import report_download
-from services.showcase_views import showcase_home, showcase_service
+from services.showcase_views import showcase_home, showcase_service, showcase_tour
 
 admin.site.site_header = "FLOWBIZ operating system"
 admin.site.site_title = "FLOWBIZ"
@@ -28,6 +28,8 @@ urlpatterns = [
     path("library/", library_index, name="library_index"),
     path("library/<path:rel>", library_doc, name="library_doc"),
     path("demo/", showcase_home, name="showcase_home"),
+    path("demo/tour/", showcase_tour, name="showcase_tour_start"),
+    path("demo/tour/<int:step>/", showcase_tour, name="showcase_tour"),
     path("demo/<slug:code>/", showcase_service, name="showcase_service"),
     path("admin/", admin.site.urls),
 ]

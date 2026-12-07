@@ -58,3 +58,16 @@ class ShowcaseTests(FlowbizTestCase):
         # The test database is not a *-demo.sqlite3 file, so even in demo mode it is refused.
         with self.assertRaises(CommandError):
             call_command("demo_reset", stdout=StringIO())
+
+
+    @override_settings(FLOWBIZ_DEMO_MODE=True)
+    def test_guided_tour_all_steps(self):
+        for n in range(1, 10):
+            r = self.client.get(f"/demo/tour/{n}/")
+            self.assertEqual(r.status_code, 200, n)
+            self.assertContains(r, "Nothing is sent from this demo")
+            self.assertNotContains(r, "@example.com")
+        self.assertContains(self.client.get("/demo/tour/8/"), "SYNTHETIC EXAMPLE - NOT A CLIENT RESULT")
+        self.assertContains(self.client.get("/demo/tour/2/"), "TBD - Derrick to decide")
+        self.assertEqual(self.client.get("/demo/tour/10/").status_code, 404)
+        self.assertEqual(self.client.get("/demo/tour/").status_code, 200)

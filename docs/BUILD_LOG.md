@@ -250,5 +250,14 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **96 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Brief Phase H: Showcase tour and assistant provenance (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** Guided tour in the showcase (`/demo/tour/1/` to `/9/`): intake and discovery, scope and pilot brief (terms shown as TBD), onboarding gates, baseline, work queue, human approvals, weekly check-ins, weekly report, exit and decision, using the fictional WhatsApp client. Linked from the demo home. The demo seed now includes a synthetic pilot brief and two check-ins. Demo mode still exposes only `/demo/` (no admin, imports, exports, providers or writes). Assistant tasks in the admin now show provenance (each input record, synthetic or REAL, data class) and the task's audit trail, beside the context preview, copy warning and review notes from Plan Phase 5. Providers remain manual/mock only. The pilot kit from Plan Phase 6 covers the brief's pilot requirements; Phase B added the readiness-item gate on starting a real pilot.
+
+**Checks:** Playwright screenshots of tour steps at 1200 px and 390 px reviewed (no horizontal scroll); step navigation spacing fixed after review.
+**Migrations:** none.
+**Linux:** `python manage.py test tests` -> **98 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

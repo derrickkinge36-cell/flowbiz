@@ -74,3 +74,43 @@ def showcase_service(request, code):
             ctx["reviews"] = ReviewItem.objects.filter(client=client, is_synthetic=True)
             ctx["themes"] = Counter(r.get_theme_display() for r in ctx["reviews"]).most_common()
     return render(request, "showcase/service.html", ctx)
+
+
+TOUR = ["Intake and discovery", "Scope and pilot brief", "Onboarding gates", "Baseline", "Work queue", "Human approvals",
+        "Weekly check-ins", "Weekly report", "Exit and decision"]
+
+
+def showcase_tour(request, step=1):
+    """Guided tour from intake to report using the fictional WhatsApp demo client."""
+    if not 1 <= step <= len(TOUR):
+        raise Http404
+    from .models import PilotBrief
+    service = Service.objects.filter(code="whatsapp-conversion").first()
+    pack = ServicePack.objects.filter(service=service).order_by("-version").first() if service else None
+    client = (Client.objects.filter(is_synthetic=True, scopes__service=service).select_related("organisation").order_by("created_at").first()
+              if service else None)
+    brief = PilotBrief.objects.filter(client=client, is_synthetic=True).first() if client else None
+    ctx = {"step": step, "title": TOUR[step - 1], "steps": list(enumerate(TOUR, 1)), "client": client, "pack": pack, "brief": brief,
+           "prev": step - 1 if step > 1 else None, "next": step + 1 if step < len(TOUR) else None, "services": _services()}
+    if client:
+        if step == 3:
+            ctx["gates"] = [(label, client.gate_reached(value)) for value, label in Client.Onboarding.choices]
+        elif step == 4:
+            qs = list(EnquirySample.objects.filter(client=client, period="baseline", is_synthetic=True))
+            times = [e.first_response_minutes for e in qs if e.first_response_minutes is not None]
+            ctx["baseline"] = {"n": len(qs), "median": round(median(times)) if times else None,
+                               "unanswered": sum(1 for e in qs if e.first_response_minutes is None),
+                               "followed": sum(1 for e in qs if e.followed_up)}
+        elif step == 5:
+            ctx["tasks"] = Task.objects.filter(project__client=client, is_synthetic=True).order_by("step_order")
+        elif step == 6:
+            ctx["approvals"] = [{"action": a.action_type.replace("_", " "), "channel": a.channel, "status": a.get_status_display(),
+                                 "payload": _mask(a.payload)} for a in ApprovalRequest.objects.filter(client=client, is_synthetic=True)]
+        elif step == 7 and brief:
+            ctx["checkins"] = brief.checkins.all()
+        elif step == 8:
+            r = Report.objects.filter(client=client, is_synthetic=True).order_by("-created_at").first()
+            ctx["report"] = _mask(r.body) if r else ""
+        elif step == 9 and brief:
+            ctx["exit"] = brief.exit_checklist()
+    return render(request, "showcase/tour.html", ctx)

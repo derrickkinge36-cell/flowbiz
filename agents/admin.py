@@ -87,7 +87,7 @@ class AgentTaskAdmin(AuditedModelAdmin):
     form = AgentTaskForm
     list_display = ("task_type", "role", "provider", "state", "context_data_class", "contains_real_data", "qa_outcome", "created_at", "reviewed_by", "is_synthetic")
     list_filter = ("role", "state", "provider", "is_synthetic")
-    readonly_fields = ("role", "state", "context_preview", "prompt_box", "context_flags", "result_box", "validation_errors", "qa",
+    readonly_fields = ("role", "state", "context_preview", "provenance", "audit_trail", "prompt_box", "context_flags", "result_box", "validation_errors", "qa",
                        "reviewed_by", "reviewed_at", "review_note", "approval_request")
     actions = AuditedModelAdmin.actions + [run_selected, paste_action, review_action, to_approval_action]
 
@@ -122,6 +122,26 @@ class AgentTaskAdmin(AuditedModelAdmin):
                            "Real (non-synthetic) records: <strong>{}</strong>. Injection flags: {}.</p><p>Purpose: {}</p>",
                            c.get("records", 0), types or "none", c.get("data_class", ""), c.get("redacted_fields", 0),
                            c.get("real_records", 0), len(obj.context_flags or []), obj.purpose or "(not given)")
+
+    @admin.display(description="Provenance (inputs)")
+    def provenance(self, obj):
+        from agents.context import _model_map
+        models = _model_map()
+        rows = []
+        for ref in obj.input_refs or []:
+            m = models.get(ref.get("type"))
+            rec = m.objects.filter(pk=ref.get("id")).first() if m else None
+            label = "missing record" if rec is None else ("synthetic" if getattr(rec, "is_synthetic", False) else "REAL")
+            rows.append((ref.get("type"), ref.get("id"), label, getattr(rec, "data_class", "") if rec else ""))
+        from django.utils.html import format_html_join
+        return format_html_join("", "<div>{}:{} ({}, {})</div>", rows) or "none"
+
+    @admin.display(description="Audit trail")
+    def audit_trail(self, obj):
+        from core.models import AuditEvent
+        from django.utils.html import format_html_join
+        ev = AuditEvent.objects.filter(object_id=str(obj.pk)).order_by("at")[:30]
+        return format_html_join("", "<div>{} {}: {}</div>", ((e.at.strftime("%d %b %H:%M"), e.actor or "system", e.action) for e in ev)) or "none"
 
     @admin.display(description="Prompt (copy for manual mode)")
     def prompt_box(self, obj):
