@@ -7,7 +7,7 @@ Version 1.0, 7 Dec 2026. The live, computed view of this book is `/readiness/` i
 
 ## 1. The business in one paragraph
 
-FLOWBIZ ("better systems, better business") designs, configures and implements AI agents and workflows for other businesses, starting in Kenya. A client's agent does only what that client has approved in writing (use case, knowledge, data, permitted actions, handoff, monitoring) and is tested on fictional data before it goes live. FLOWBIZ's own internal assistants stay draft-only: they never contact anyone, price, promise or publish. Derrick sources clients, runs discovery, scopes, builds, secures approvals, deploys with the client's authority, monitors, and supports or closes each engagement. Updated 7 Dec 2026; the previous human-run follow-up offer and receivables are retired. Day-to-day steps: [guide/FOUNDER_OPERATING_GUIDE.md](guide/FOUNDER_OPERATING_GUIDE.md).
+FLOWBIZ ("better systems, better business") designs, configures and implements AI agents and workflows for other businesses, starting in Kenya. A client's agent does only what that client has approved in writing (use case, knowledge, data, permitted actions, handoff, monitoring) and is tested on fictional data before it goes live. FLOWBIZ's own internal assistants stay draft-only: they never contact anyone, price, promise or publish. Derrick sources clients, runs discovery, scopes, builds, secures approvals, deploys with the client's authority, monitors, and supports or closes each engagement. Updated 7 Dec 2026; the previous human-run follow-up offer and receivables are retired. Day-to-day steps: [guide/FOUNDER_OPERATING_GUIDE.md](guide/FOUNDER_OPERATING_GUIDE.md). Earlier strategy notes (written for the previous offer): [playbook/01_STRATEGY.md](playbook/01_STRATEGY.md).
 
 ## 2. Products and boundaries
 
@@ -29,7 +29,7 @@ The full 15-stage journey for the current model is in the founder guide, section
 2. Reach out by hand using [sales/02_MESSAGE_TEMPLATES.md](sales/02_MESSAGE_TEMPLATES.md) (warm routes first while C-003/C-005 are open).
 3. Before the meeting: lead summary > **Meeting prep** (facts with sources vs inferences).
 4. Conversation: [playbook/03_INTERVIEW_GUIDE.md](playbook/03_INTERVIEW_GUIDE.md); log the Interview and Evidence the same day.
-5. Demo if useful: [sales/05_DEMO_SCRIPT.md](sales/05_DEMO_SCRIPT.md) on the separate demo database (`/demo/` and `/demo/tour/`).
+5. Demo if useful: [sales/05_DEMO_SCRIPT.md](sales/05_DEMO_SCRIPT.md) in public preview mode (`/demo/`, fictional product scenes; the script itself is LEGACY wording).
 6. Proposal: lead summary > **Proposal draft** (all terms TBD until you decide), then the proposal approval request, your send, and the record.
 7. Pilot brief: Admin > Services > Pilot briefs ([sales/07_PILOT_BRIEF_TEMPLATE.md](sales/07_PILOT_BRIEF_TEMPLATE.md)).
 Objections: [sales/08_OBJECTIONS_FAQ.md](sales/08_OBJECTIONS_FAQ.md). Claims rules: [playbook/06_BRAND_VOICE_AND_CLAIMS.md](playbook/06_BRAND_VOICE_AND_CLAIMS.md).
