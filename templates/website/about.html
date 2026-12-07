@@ -1,0 +1,26 @@
+{% extends "website/base.html" %}
+{% block title %}About | {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="hero" style="padding-bottom:2.5rem"><div class="wrap" style="display:block">
+  <span class="eyebrow">{{ pages.about.eyebrow }}</span>
+  <h1>{{ pages.about.title }}</h1>
+  <p class="lede">{{ about.intro }}</p>
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap">
+  <div class="grid two">
+    <div class="card">
+      <h2 style="font-size:1.3rem">{{ pages.about.founder_title }}</h2>
+      <p><strong>{{ about.founder_name }}</strong></p>
+      {% if about.founder_bio %}<p class="muted">{{ about.founder_bio }}</p>{% else %}<p><span class="placeholder">Founder bio: not written yet</span></p>{% endif %}
+    </div>
+    <div class="card">
+      <h2 style="font-size:1.3rem">{{ pages.about.name_title }}</h2>
+      <p class="muted">{{ brand.tagline }} {{ pages.about.name_text }}</p>
+    </div>
+  </div>
+  <h2 style="margin-top:3rem">{{ pages.about.principles_title }}</h2>
+  <div class="grid">
+  {% for title, text in about.principles %}<div class="card"><h3>{{ title }}</h3><p class="muted">{{ text }}</p></div>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

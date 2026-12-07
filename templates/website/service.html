@@ -1,0 +1,37 @@
+{% extends "website/base.html" %}
+{% block title %}{{ svc.name }} | {{ brand.name }}{% endblock %}
+{% block content %}{% with P=pages.service %}
+<section class="hero" style="padding-bottom:2.5rem"><div class="wrap">
+  <div>
+    <p><a href="/services/">{{ P.back }}</a></p>
+    <span class="eyebrow">{% if svc.addon %}{{ P.addon_eyebrow }}{% else %}{{ P.eyebrow }}{% endif %}</span>
+    <h1>{{ svc.name }}</h1>
+    <p class="lede">{{ svc.summary }}</p>
+    <div class="actions"><a class="btn" href="/contact/">{{ P.cta }}</a><a class="btn ghost" href="/demo/{{ svc.slug }}/">{{ P.demo_cta }}</a></div>
+  </div>
+  <div class="card"><h2 style="font-size:1.2rem">{{ P.fit_title }}</h2><ul class="ticks">{% for f in svc.fit %}<li>{{ f }}</li>{% endfor %}</ul></div>
+</div></section>
+<section class="band alt"><div class="wrap">
+  <div class="grid two">
+    <div>
+      <h2>{{ P.how_title }}</h2>
+      <ol class="steps-compact">{% for st in svc.steps %}<li>{{ st }}</li>{% endfor %}</ol>
+    </div>
+    <div>
+      <h2>{{ P.get_title }}</h2>
+      <ul class="ticks">{% for g in svc.you_get %}<li>{{ g }}</li>{% endfor %}</ul>
+      <h2 style="margin-top:2rem">{{ P.measure_title }}</h2>
+      <p class="muted">{{ P.measure_intro }}</p>
+      <ul class="ticks">{% for m in svc.measures %}<li>{{ m }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="grid two">
+    <div class="card"><h2 style="font-size:1.3rem">{{ P.control_title }}</h2>
+      <p class="muted">{{ P.control_text }}</p></div>
+    <div class="card"><h2 style="font-size:1.3rem">{{ P.not_do_title }}</h2><ul class="crosses">{% for n in svc.not_do %}<li>{{ n }}</li>{% endfor %}</ul></div>
+  </div>
+  <p class="callout" style="margin-top:1.5rem"><strong>{{ P.not_promise_label }}</strong> {{ svc.not_promise }}</p>
+</div></section>
+{% endwith %}{% endblock %}

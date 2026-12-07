@@ -1,0 +1,24 @@
+{% extends "website/base.html" %}
+{% block title %}Services | {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="hero" style="padding-bottom:2.5rem"><div class="wrap" style="display:block">
+  {% with P=pages.services %}<span class="eyebrow">{{ P.eyebrow }}</span>
+  <h1>{{ P.title }}</h1>
+  <p class="lede">{{ P.lede }}</p>{% endwith %}
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap">
+  <div class="grid two">
+  {% for s in services %}
+    <article class="card service" aria-labelledby="svc-{{ s.slug }}">
+      <h2 id="svc-{{ s.slug }}" style="font-size:1.35rem">{{ s.name }}{% if s.addon %} <span class="tag addon">{{ pages.service.addon_tag }}</span>{% endif %}</h2>
+      <p><strong>{{ s.short }}</strong></p>
+      <p class="muted">{{ s.summary }}</p>
+      <h3 style="font-size:1rem">{{ pages.services.fit_label }}</h3>
+      <ul class="ticks">{% for f in s.fit %}<li>{{ f }}</li>{% endfor %}</ul>
+      <p style="margin-top:1rem"><a class="btn small ghost" href="/services/{{ s.slug }}/">{{ pages.services.more_label }}<span class="visually-hidden"> for {{ s.name }}</span></a></p>
+    </article>
+  {% endfor %}
+  </div>
+  <p class="callout info" style="margin-top:2rem">{{ pages.services.price_note }}</p>
+</div></section>
+{% endblock %}

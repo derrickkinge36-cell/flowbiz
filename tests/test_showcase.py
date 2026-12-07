@@ -7,7 +7,7 @@ from django.test import override_settings
 
 from .base import FlowbizTestCase
 
-SERVICES = ["whatsapp-conversion", "b2b-leads", "receivables-admin", "maps-reviews"]
+SERVICES = ["whatsapp-conversion", "b2b-leads", "maps-reviews"]  # receivables is hidden until its review gate clears
 
 
 class ShowcaseTests(FlowbizTestCase):
@@ -37,10 +37,12 @@ class ShowcaseTests(FlowbizTestCase):
             self.assertNotIn("@example.com", body)
             self.assertNotIn("KES 0", body)
         self.assertEqual(self.client.get("/demo/unknown/").status_code, 404)
+        self.assertEqual(self.client.get("/demo/receivables-admin/").status_code, 404)
+        self.assertNotIn("/demo/receivables-admin/", self.client.get("/demo/").content.decode())
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_demo_mode_blocks_admin_operational_pages_and_writes(self):
-        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/").status_code, 200)  # the public home page, not the dashboard
         for path in ("/admin/", "/admin/login/", "/review/", "/billing/", "/retention/"):
             self.assertEqual(self.client.get(path).status_code, 404, path)
         self.assertEqual(self.client.post("/demo/", {}).status_code, 405)

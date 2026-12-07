@@ -1,59 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>{% block title %}FLOWBIZ demo{% endblock %}</title>
-<style>
-  :root { --ink:#1b1f24; --muted:#4a5560; --line:#d5dbe1; --bg:#f7f8fa; --card:#fff; --accent:#0b5f73; --warn-bg:#fff4d6; --warn-ink:#5a4200; }
-  * { box-sizing: border-box; }
-  body { margin:0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
-  a { color:var(--accent); }
-  a:focus-visible, summary:focus-visible { outline:3px solid #f0a500; outline-offset:2px; }
-  .skip { position:absolute; left:-999px; top:0; background:#fff; padding:.5rem 1rem; }
-  .skip:focus { left:1rem; z-index:10; }
-  header.site { background:#fff; border-bottom:1px solid var(--line); }
-  .wrap { max-width:1040px; margin:0 auto; padding:0 1rem; }
-  header.site .wrap { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; padding-top:.75rem; padding-bottom:.75rem; }
-  .brand { font-weight:700; font-size:1.15rem; text-decoration:none; color:var(--ink); }
-  nav ul { list-style:none; display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin:0; padding:0; }
-  .banner { background:var(--warn-bg); color:var(--warn-ink); border-bottom:1px solid #e8d48a; }
-  .banner p { margin:0; padding:.6rem 0; font-weight:600; }
-  main { padding:1.5rem 0 3rem; }
-  h1 { font-size:1.9rem; line-height:1.2; margin:.5rem 0 1rem; }
-  h2 { font-size:1.3rem; margin:2rem 0 .75rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:1rem; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.1rem; }
-  .tag { display:inline-block; font-size:.8rem; font-weight:700; padding:.1rem .5rem; border-radius:4px; background:#e9eef2; color:#29343d; }
-  .tag.draft { background:#fde8e8; color:#7a1d1d; }
-  .muted { color:var(--muted); }
-  table { width:100%; border-collapse:collapse; background:#fff; }
-  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
-  .table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
-  pre.report { white-space:pre-wrap; word-wrap:break-word; background:#fff; border:1px solid var(--line); border-radius:8px; padding:1rem; font-size:.92rem; }
-  ol.steps li { margin-bottom:.35rem; }
-  .ok::before { content:"\2713  "; color:#1f7a3a; font-weight:700; }
-  .no::before { content:"\25CB  "; color:var(--muted); }
-  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  footer { border-top:1px solid var(--line); padding:1rem 0 2rem; font-size:.9rem; color:var(--muted); }
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap">
-  <a class="brand" href="/demo/">FLOWBIZ</a>
-  <nav aria-label="Services"><ul>
-    <li><a href="/demo/whatsapp-conversion/">WhatsApp</a></li>
-    <li><a href="/demo/b2b-leads/">B2B leads</a></li>
-    <li><a href="/demo/receivables-admin/">Receivables</a></li>
-    <li><a href="/demo/maps-reviews/">Maps and reviews</a></li>
-  </ul></nav>
-</div></header>
-<div class="banner" role="note"><div class="wrap"><p>Synthetic example, not a client result. Every business, person and figure here is fictional. Nothing is sent from this demo.</p></div></div>
-<main id="main" tabindex="-1"><div class="wrap">
-{% block content %}{% endblock %}
-</div></main>
-<footer><div class="wrap">FLOWBIZ: better systems, better business. Read-only demonstration. Service packs shown here are drafts; price, terms and results are not offered or promised on this page.</div></footer>
-</body>
-</html>
+{% extends "website/base.html" %}
+{% block before_main %}
+<div class="synthetic" role="note"><div class="wrap"><p>Synthetic example, not a client result. Every business, person and figure here is fictional. Nothing is sent from this demo.</p></div></div>
+<nav class="subnav" aria-label="Demo services"><div class="wrap"><ul>
+  <li><a href="/demo/">Demo home</a></li>
+  <li><a href="/demo/tour/">Guided tour</a></li>
+  {% for s in nav_services %}<li><a href="/demo/{{ s.slug }}/">{{ s.name }}</a></li>{% endfor %}
+</ul></div></nav>
+{% endblock %}
+{% block content %}<div class="wrap showcase-main">{% block showcase %}{% endblock %}</div>{% endblock %}

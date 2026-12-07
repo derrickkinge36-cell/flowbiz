@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Website content review | FLOWBIZ{% endblock %}
+{% block content %}
+<h1>Website content review</h1>
+<p>Every block of public website copy and its status. The copy itself is in <code>website/content.py</code>. Only Derrick moves a block to APPROVED. The website runs only in public preview mode on the demo database and is <strong>not published</strong>.</p>
+<p><strong>Overall:</strong> {% if approved %}All blocks approved. Public launch still needs the hosting plan and the items below.{% else %}Not ready to publish. The preview shows a DRAFT banner.{% endif %}
+ <strong>Enquiry form:</strong> {% if form_enabled %}approved, but no submit code exists yet{% else %}switched off{% endif %}.</p>
+
+<h2>Content blocks</h2>
+<table><thead><tr><th scope="col">Block</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead><tbody>
+{% for name, status, note in blocks %}<tr><td>{{ name }}</td><td>{{ status }}</td><td>{{ note }}</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Contact settings</h2>
+<table><thead><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>
+{% for label, value in contact_rows %}<tr><td>{{ label }}</td><td>{% if value is None %}Not set{% else %}{{ value }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>Before launch</h2>
+<ol>{% for title, text, where in blockers %}<li><strong>{{ title }}</strong>: {{ text }} <em>({{ where }})</em></li>{% endfor %}</ol>
+
+<h2>Hidden draft pages</h2>
+{% for s in hidden %}
+<div class="module" style="padding:1rem;margin-bottom:1rem">
+<h3>{{ s.name }}: {{ s.status }}</h3>
+<p>Hidden from navigation and returns "not found" on the public preview. Do not publish until Derrick and qualified Kenyan counsel approve the scope (readiness item C-008).</p>
+<p><strong>{{ s.short }}</strong> {{ s.summary }}</p>
+<p><strong>Steps:</strong> {{ s.steps|join:" " }}</p>
+<p><strong>Not done:</strong> {{ s.not_do|join:" " }}</p>
+<p><strong>Not promised:</strong> {{ s.not_promise }}</p>
+</div>
+{% empty %}<p>None.</p>{% endfor %}
+{% endblock %}

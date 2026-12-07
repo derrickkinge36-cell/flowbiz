@@ -1,0 +1,8 @@
+<ul class="nav-list">
+  <li><a href="/services/"{% if current == "services" %} aria-current="page"{% endif %}>{{ pages.nav.services }}</a></li>
+  <li><a href="/how-it-works/"{% if current == "how" %} aria-current="page"{% endif %}>{{ pages.nav.how }}</a></li>
+  <li><a href="/about/"{% if current == "about" %} aria-current="page"{% endif %}>{{ pages.nav.about }}</a></li>
+  <li><a href="/demo/"{% if current == "demo" %} aria-current="page"{% endif %}>{{ pages.nav.demo }}</a></li>
+  <li><a href="/faq/"{% if current == "faq" %} aria-current="page"{% endif %}>{{ pages.nav.faq }}</a></li>
+  <li><a class="btn small" href="/contact/"{% if current == "contact" %} aria-current="page"{% endif %}>{{ pages.nav.cta }}</a></li>
+</ul>

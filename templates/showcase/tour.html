@@ -1,6 +1,6 @@
 {% extends "showcase/base.html" %}
 {% block title %}Tour step {{ step }}: {{ title }} | FLOWBIZ demo{% endblock %}
-{% block content %}
+{% block showcase %}
 <p><a href="/demo/">All services</a></p>
 <nav aria-label="Tour steps"><ol style="display:flex;flex-wrap:wrap;gap:.35rem 1.25rem;padding-left:0;list-style:none">
 {% for n, t in steps %}<li>{% if n == step %}<strong aria-current="step">{{ n }}. {{ t }}</strong>{% else %}<a href="/demo/tour/{{ n }}/">{{ n }}. {{ t }}</a>{% endif %}</li>{% endfor %}

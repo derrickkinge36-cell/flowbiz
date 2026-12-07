@@ -22,9 +22,16 @@ def _mask(text):
     return EMAIL.sub("[contact hidden]", text or "")
 
 
+def _visible_codes():
+    # A service hidden from the public site (receivables, until its professional-review gate clears) is hidden here too.
+    from website.content import service_is_public
+    return [c for c in ORDER if service_is_public(c)]
+
+
 def _services():
-    svcs = {s.code: s for s in Service.objects.filter(code__in=ORDER)}
-    return [svcs[c] for c in ORDER if c in svcs]
+    codes = _visible_codes()
+    svcs = {s.code: s for s in Service.objects.filter(code__in=codes)}
+    return [svcs[c] for c in codes if c in svcs]
 
 
 def showcase_home(request):
@@ -36,7 +43,7 @@ def showcase_home(request):
 
 
 def showcase_service(request, code):
-    if code not in ORDER:
+    if code not in _visible_codes():
         raise Http404
     service = Service.objects.filter(code=code).first()
     if not service:

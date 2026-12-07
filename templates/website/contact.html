@@ -1,0 +1,40 @@
+{% extends "website/base.html" %}
+{% block title %}Contact | {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="hero" style="padding-bottom:2.5rem"><div class="wrap" style="display:block">
+  <span class="eyebrow">{{ pages.contact.eyebrow }}</span>
+  <h1>{{ pages.contact.title }}</h1>
+  <p class="lede">{{ page_copy.intro }}</p>
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap">
+  <div class="grid two">
+    <div>
+      <h2 style="font-size:1.3rem">{{ pages.contact.reach_title }}</h2>
+      <ul style="list-style:none;padding:0">
+        <li>Email: {% if contact.email %}{{ contact.email }}{% else %}<span class="placeholder">not set yet</span>{% endif %}</li>
+        <li>Phone: {% if contact.phone %}{{ contact.phone }}{% else %}<span class="placeholder">not set yet</span>{% endif %}</li>
+        <li>WhatsApp: {% if contact.whatsapp %}{{ contact.whatsapp }}{% else %}<span class="placeholder">not set yet</span>{% endif %}</li>
+        <li>Booking: {% if contact.booking_link %}{{ contact.booking_link }}{% else %}<span class="placeholder">not set yet</span>{% endif %}</li>
+      </ul>
+      <form class="contact" aria-describedby="form-state">
+        <fieldset{% if not form_enabled %} disabled{% endif %}>
+          <legend style="font-weight:700">{{ pages.contact.form_legend }}</legend>
+          <p id="form-state" class="placeholder">{% if form_enabled %}Form approved but not connected: no submission code exists in this build.{% else %}{{ pages.contact.form_off }}{% endif %}</p>
+          {% for name, label, kind in page_copy.fields %}
+            <label for="f-{{ name }}">{{ label }}</label>
+            {% if kind == "textarea" %}<textarea id="f-{{ name }}" name="{{ name }}"></textarea>{% else %}<input id="f-{{ name }}" name="{{ name }}" type="text" autocomplete="off">{% endif %}
+          {% endfor %}
+          {% if contact.consent_text %}<p class="muted">{{ contact.consent_text }}</p>{% else %}<p><span class="placeholder">Consent wording: pending legal review</span></p>{% endif %}
+          <button class="btn" type="button" disabled aria-disabled="true">{{ pages.contact.submit_off }}</button>
+        </fieldset>
+      </form>
+    </div>
+    {% if show_draft_banner %}<aside class="card" aria-labelledby="before-launch">
+      <h2 id="before-launch" style="font-size:1.2rem">Before launch: Derrick to fill in</h2>
+      <p class="muted">This list shows on the local preview so nothing is missed. It is not part of the public copy.</p>
+      <ol class="steps-compact">{% for title, text, where in blockers %}<li><strong>{{ title }}.</strong> {{ text }}</li>{% endfor %}</ol>
+      <p class="muted">Edit <code>website/content.py</code>. Each block's status is listed at <code>/site-content/</code> in the normal (logged-in) app.</p>
+    </aside>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

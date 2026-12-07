@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}{{ brand.name }}: {{ brand.tagline }}{% endblock %}</title>
+{% if home %}<meta name="description" content="{{ home.lede }}">{% endif %}
+{% include "website/_styles.html" %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% if show_draft_banner %}<div class="preview" role="note"><div class="wrap"><p><strong>Local preview, not published.</strong> Content is DRAFT and awaiting Derrick's approval. Contact details and the enquiry form are not set up yet.</p></div></div>{% endif %}
+<header class="site"><div class="wrap">
+  <a class="wordmark" href="/" aria-label="{{ brand.name }} home">FLOW<span>BIZ</span></a>
+  {% with current=page %}
+  <nav class="desktop" aria-label="Main">{% include "website/_nav.html" %}</nav>
+  <details class="menu"><summary aria-label="Open menu">Menu</summary><nav aria-label="Main (mobile)">{% include "website/_nav.html" %}</nav></details>
+  {% endwith %}
+</div></header>
+{% block before_main %}{% endblock %}
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div>
+      <p class="wordmark">FLOW<span>BIZ</span></p>
+      <p>{{ brand.tagline }}</p>
+      <p>{{ footer.line }}</p>
+    </div>
+    <div>
+      <h2 class="visually-hidden">Services</h2>
+      <ul>{% for s in nav_services %}<li><a href="/services/{{ s.slug }}/">{{ s.name }}</a></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h2 class="visually-hidden">Company</h2>
+      <ul>
+        <li><a href="/how-it-works/">{{ pages.nav.how }}</a></li>
+        <li><a href="/about/">{{ pages.nav.about }}</a></li>
+        <li><a href="/faq/">{{ pages.nav.faq }}</a></li>
+        <li><a href="/demo/">{{ pages.nav.demo }}</a></li>
+        <li><a href="/contact/">{{ pages.nav.cta }}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fine">
+    <p>{% if brand.legal_name %}{{ brand.legal_name }}{% if brand.registration %} · {{ brand.registration }}{% endif %}{% else %}<span class="placeholder">Business name and registration: not set yet</span>{% endif %}
+    · {% if contact.privacy_notice_url %}<a href="{{ contact.privacy_notice_url }}">Privacy notice</a>{% else %}<span class="placeholder">Privacy notice: pending legal review</span>{% endif %}</p>
+    <p>{{ footer.note }}</p>
+  </div>
+</div></footer>
+</body>
+</html>

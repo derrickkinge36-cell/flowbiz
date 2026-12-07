@@ -3,7 +3,7 @@
 {% block content %}
 <style>.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px}.fb-card h2{margin-top:0;font-size:1.05em}.fb-warn{border-color:#ba2121}.fb-nav a{margin-right:14px}</style>
 <h1>FLOWBIZ home, {{ today|date:"D j M Y" }}</h1>
-<p class="fb-nav"><a href="{% url 'review_queue' %}">Review queue</a><a href="{% url 'retention_queue' %}">Retention</a><a href="{% url 'billing_report' %}">Billing</a><a href="{% url 'readiness' %}">Launch readiness</a><a href="{% url 'library_index' %}">Business library</a><a href="{% url 'admin:index' %}">All records</a></p>
+<p class="fb-nav"><a href="{% url 'review_queue' %}">Review queue</a><a href="{% url 'retention_queue' %}">Retention</a><a href="{% url 'billing_report' %}">Billing</a><a href="{% url 'readiness' %}">Launch readiness</a><a href="{% url 'library_index' %}">Business library</a><a href="{% url 'site_content_review' %}">Website content</a><a href="{% url 'admin:index' %}">All records</a></p>
 <p>Internal workspace. Nothing is sent from this app. Counts come only from recorded data.</p>
 {% if backup_age is None or backup_age > 7 %}<p class="errornote">No database backup in the last 7 days. Run <code>python manage.py backup_db</code>.</p>{% endif %}
 {% if paused_clients %}<p class="errornote">Paused clients: {% for c in paused_clients %}<a href="{% url 'client_workspace' c.pk %}">{{ c }}</a> {% endfor %}</p>{% endif %}

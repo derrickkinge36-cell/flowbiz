@@ -1,10 +1,10 @@
 {% extends "showcase/base.html" %}
-{% block content %}
-<h1>Better systems, better business</h1>
-<p>FLOWBIZ helps small and medium businesses in Kenya run the follow-up work that quietly loses them money: answering enquiries, finding the right buyers, chasing paperwork on unpaid invoices, and keeping their Google listing in order.</p>
-<p>This demo walks through each service using a fictional business. You can see the records, the checks, and the draft report a client would get.</p>
+{% block showcase %}
+<span class="eyebrow">Demo</span>
+<h1>See how the work runs</h1>
+<p class="lede">Walk through each service using a fictional business. You can see the records, the checks and the draft report a client would get.</p>
 
-<p><a href="/demo/tour/"><strong>Take the guided tour: from first conversation to weekly report</strong></a></p>
+<div class="actions"><a class="btn" href="/demo/tour/">Take the guided tour: from first conversation to weekly report</a></div>
 
 <h2>How the work is controlled</h2>
 <ol class="steps">
@@ -15,7 +15,7 @@
   <li>Complaints, disputes and sensitive cases go straight to a person.</li>
 </ol>
 
-<h2>The four services</h2>
+<h2>The services</h2>
 <div class="grid">
 {% for c in cards %}
   <section class="card" aria-labelledby="svc-{{ c.service.code }}">
