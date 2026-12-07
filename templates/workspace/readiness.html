@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Launch readiness | FLOWBIZ{% endblock %}
+{% block content %}
+<style>.st{font-weight:bold;padding:1px 6px;border-radius:3px;white-space:nowrap}.st-READY{background:#dff0d8;color:#1f5d1f}.st-DRAFT{background:#eee;color:#333}.st-NEEDS-DERRICK{background:#fff4d6;color:#5a4200}.st-NEEDS-PROFESSIONAL-REVIEW{background:#e6ecfb;color:#1c3a7a}.st-BLOCKED{background:#fde8e8;color:#7a1d1d}td,th{vertical-align:top}</style>
+<h1>Launch readiness</h1>
+<p>Computed from the records in this app. READY only where something is approved or verified. A complete toolkit is launch preparation, not proof of demand or legal clearance. Details: <a href="{% url 'library_doc' 'LAUNCH_BOOK.md' %}">Launch Book</a>.</p>
+<p>{% for s, n in counts %}<span class="st st-{{ s|slugify|upper }}">{{ s }}: {{ n }}</span> {% endfor %}</p>
+<table><thead><tr><th scope="col">Area</th><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody>
+{% for a in areas %}<tr><td>{{ a.group }}</td><td>{% if a.link %}<a href="{{ a.link }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}</td><td><span class="st st-{{ a.status|slugify|upper }}">{{ a.status }}</span></td><td>{{ a.detail }}</td></tr>{% endfor %}
+</tbody></table>
+<h2 id="gates">Kenya readiness gates</h2>
+<p>An unresolved blocking item keeps its workflow from READY. Only a named professional, with evidence, can clear an item. This is not legal advice.</p>
+<table><thead><tr><th scope="col">Workflow</th><th scope="col">Open blocking items</th></tr></thead><tbody>
+{% for label, refs in gates %}<tr><td>{{ label }}</td><td>{% if refs %}<span class="st st-BLOCKED">{{ refs|join:", " }}</span>{% else %}none{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<h2>Readiness items</h2>
+<table><thead><tr><th scope="col">Ref</th><th scope="col">Area / question</th><th scope="col">Status</th><th scope="col">Checked</th><th scope="col">Sources</th></tr></thead><tbody>
+{% for i in items %}<tr><td><a href="{% url 'admin:governance_complianceitem_change' i.pk %}">{{ i.ref }}</a></td><td><strong>{{ i.area }}</strong><br>{{ i.question }}{% if i.professional %}<br><small>Cleared by {{ i.professional }}</small>{% endif %}</td><td>{{ i.get_status_display }}{% if i.deadline %}<br><small>due {{ i.deadline|date:"j M Y" }}</small>{% endif %}</td><td>{{ i.checked_on|date:"j M Y"|default:"not yet" }}</td><td><small>{{ i.sources|urlize|linebreaksbr }}</small></td></tr>{% empty %}<tr><td colspan="5">Not loaded. Run <code>python manage.py seed_registers</code>.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

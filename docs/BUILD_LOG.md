@@ -242,5 +242,13 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **93 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Brief Phase G: Kenya readiness workspace (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** `/readiness/` page: launch areas with computed statuses (READY, DRAFT, NEEDS DERRICK, NEEDS PROFESSIONAL REVIEW, BLOCKED; READY only for approved or verified things), Kenya workflow gates with open item refs, and every readiness item with status, checked date and linked sources. docs/readiness/01_KENYA_READINESS.md: how items move, which gates the app enforces, areas and starting sources, what the ODPC, KRA and BRS pages said on 7 Dec 2026 (read by Claude, not advice), and first questions for counsel. Home screen links to Launch readiness and the Business library.
+
+**Migrations:** none.
+**Linux:** `python manage.py test tests` -> **96 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

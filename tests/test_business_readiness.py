@@ -102,3 +102,33 @@ class ReadinessGateTests(FlowbizTestCase):
         with self.assertRaises(TransitionError) as e:
             b.move_to("running", self.fresh(me), "go")
         self.assertIn("C-001", str(e.exception))
+
+
+class LaunchReadinessTests(FlowbizTestCase):
+    def test_nothing_ready_that_is_unapproved_and_gates_block(self):
+        from core.launch_readiness import launch_areas
+        call_command("seed_registers", stdout=StringIO())
+        call_command("seed_service_packs", stdout=StringIO())
+        areas = {a["name"]: a for a in launch_areas()}
+        for name in ("Real client data processing", "Receivables launch", "External marketing", "Live AI provider", "Public deployment"):
+            self.assertEqual(areas[name]["status"], "BLOCKED", name)
+        self.assertEqual(areas["Pricing"]["status"], "NEEDS DERRICK")
+        self.assertEqual(areas["Pilot terms"]["status"], "NEEDS DERRICK")
+        self.assertEqual(areas["Outreach templates"]["status"], "DRAFT")
+        rec = [a for a in launch_areas() if a["group"] == "Offers" and "Receivables" in a["name"]][0]
+        self.assertEqual(rec["status"], "NEEDS PROFESSIONAL REVIEW")
+        self.assertFalse([a for a in launch_areas() if a["group"] == "Offers" and a["status"] == "READY"])
+
+    def test_registers_missing_means_blocked(self):
+        from core.launch_readiness import launch_areas
+        areas = {a["name"]: a for a in launch_areas()}
+        self.assertEqual(areas["Real client data processing"]["status"], "BLOCKED")
+
+    def test_readiness_page(self):
+        call_command("seed_registers", stdout=StringIO())
+        self.assertEqual(self.client.get("/readiness/").status_code, 302)
+        self.client.force_login(self.viewer)
+        r = self.client.get("/readiness/")
+        self.assertContains(r, "Kenya readiness gates")
+        self.assertContains(r, "C-001")
+        self.assertContains(r, "https://www.kra.go.ke/services/service/16")

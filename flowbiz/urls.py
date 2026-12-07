@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 
+from core.launch_readiness import readiness_view
 from core.library import library_doc, library_index
 from core.sales_views import meeting_prep, proposal_draft
 from core.views import dashboard, review_queue
@@ -23,6 +24,7 @@ urlpatterns = [
     path("retention/", retention_queue, name="retention_queue"),
     path("billing/", billing_report, name="billing_report"),
     path("reports/<uuid:pk>/download/", report_download, name="report_download"),
+    path("readiness/", readiness_view, name="readiness"),
     path("library/", library_index, name="library_index"),
     path("library/<path:rel>", library_doc, name="library_doc"),
     path("demo/", showcase_home, name="showcase_home"),
