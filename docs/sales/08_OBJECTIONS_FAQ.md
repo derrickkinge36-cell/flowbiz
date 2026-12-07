@@ -1,6 +1,7 @@
 # Objections and FAQ
 
 Status: DRAFT
+LEGACY WORDING (7 Dec 2026): written for the previous human-run offer. Rewrite before use; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 Answer honestly. No guarantees, no legal claims, no prices unless approved.
 
 **"We can do this ourselves."** That's true, and some businesses do. What has got in the way so far? If it's time or consistency, a short pilot with a baseline would show whether outside help adds anything.

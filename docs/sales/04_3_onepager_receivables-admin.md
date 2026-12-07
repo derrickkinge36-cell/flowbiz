@@ -1,8 +1,9 @@
 # Receivables Follow-up (clerical AR administration)
 
-Status: NEEDS PROFESSIONAL REVIEW
-
+Status: RETIRED
+LEGACY (7 Dec 2026): describes the previous offer. Replaced by the AI agents and workflows products; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 **Not offered until qualified Kenyan legal review is complete (C-008).**
+
 
 One-page service sheet. DRAFT wording: do not hand out until Derrick approves it. Price: to be agreed.
 

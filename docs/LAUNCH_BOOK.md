@@ -7,20 +7,23 @@ Version 1.0, 7 Dec 2026. The live, computed view of this book is `/readiness/` i
 
 ## 1. The business in one paragraph
 
-FLOWBIZ ("better systems, better business") helps Kenyan small and medium businesses follow through on revenue and customer admin. It is a done-with-you service: FLOWBIZ maps the work, prepares drafts and keeps records; the client approves every external action and a human sends it. Derrick's job is sourcing prospects, holding conversations, making approvals and decisions. The system prepares the rest. Strategy: [playbook/01_STRATEGY.md](playbook/01_STRATEGY.md).
+FLOWBIZ ("better systems, better business") designs, configures and implements AI agents and workflows for other businesses, starting in Kenya. A client's agent does only what that client has approved in writing (use case, knowledge, data, permitted actions, handoff, monitoring) and is tested on fictional data before it goes live. FLOWBIZ's own internal assistants stay draft-only: they never contact anyone, price, promise or publish. Derrick sources clients, runs discovery, scopes, builds, secures approvals, deploys with the client's authority, monitors, and supports or closes each engagement. Updated 7 Dec 2026; the previous human-run follow-up offer and receivables are retired. Day-to-day steps: [guide/FOUNDER_OPERATING_GUIDE.md](guide/FOUNDER_OPERATING_GUIDE.md).
 
-## 2. Offers and boundaries
+## 2. Products and boundaries
 
-| Service | Status | We do | We never do |
+| Product | Status | Does | Never |
 |---|---|---|---|
-| WhatsApp Revenue Conversion | DRAFT | Journey map, response library, follow-up rules, baseline, weekly report | Send messages, run the account, auto-reply without oversight, bulk broadcasts |
-| B2B Lead Generation | DRAFT | ICP, research from permitted sources, approved batches, drafts, reply and meeting tracking | Scrape, buy lists, guess private contacts, mass message, promise meetings |
-| Receivables Follow-up | NEEDS PROFESSIONAL REVIEW (C-008) | Clerical only: stage, reconcile, ageing, exceptions, neutral drafts | Demand letters, threats, negotiation, funds, ledger changes, success fees |
-| Google Maps and reviews (add-on) | DRAFT | Ownership check, audit, approved edits, review themes, reply drafts | Fake/bought/gated/incentivised reviews, suppressing reviews, ranking promises |
+| WhatsApp AI Receptionist | DRAFT | Answers in-scope questions from approved knowledge, collects permitted details, hands over to a person | Go beyond approved knowledge, regulated advice, unapproved promises, bulk messaging, 24/7 claims without confirmed hosting and monitoring |
+| B2B Lead Aggregation Workflows | DRAFT | Leads from approved sources into one searchable list; mapping, dedup, freshness, review | Scrape, use unapproved sources, buy lists, contact anyone unless authorised |
+| Appointment Setter Agent | DRAFT | Captures requests, confirms details, checks availability where authorised, records only on calendar confirmation; otherwise drafts for a person | Say "booked" without confirmation, take payments |
+| Google Listing Review System (bonus add-on) | DRAFT | Neutral review request to every customer on an agreed list, monitoring where access allows, reply drafts | Gating, incentives, fake or staff reviews, ranking promises |
+| Legacy: human-run follow-up; receivables admin | RETIRED (receivables also C-008) | Not offered | n/a |
 
-Playbooks: [services/](services/). One-pagers: [sales/](sales/) files starting 04_.
+Platform rules and access checked 7 Dec 2026: [readiness/02_PRODUCT_PLATFORM_CHECKS.md](readiness/02_PRODUCT_PLATFORM_CHECKS.md). Outdated materials: guide section 12. The service packs, playbooks and one-pagers in the app and in [services/](services/) and [sales/](sales/) still describe the legacy offer and are marked LEGACY.
 
 ## 3. From prospect to proposal
+
+The full 15-stage journey for the current model is in the founder guide, section 4. The steps below still apply for sourcing and proposals; materials marked LEGACY need rewording first.
 
 1. Research from permitted sources: [sales/01_RESEARCH_CHECKLIST.md](sales/01_RESEARCH_CHECKLIST.md).
 2. Reach out by hand using [sales/02_MESSAGE_TEMPLATES.md](sales/02_MESSAGE_TEMPLATES.md) (warm routes first while C-003/C-005 are open).
@@ -105,17 +108,17 @@ Ten bounded roles, one role per task, manual or mock provider only. Each task re
 | 5 | First service and niche (D-006) | Focus for sourcing | playbook/02 |
 | 6 | Pricing (D-007) | Proposals stay TBD until then | pricing worksheet |
 | 7 | Pilot eligibility, workload cap, duration, success criteria | Real pilot briefs cannot be approved until decided | Pilot briefs |
-| 8 | Review and approve (or edit) service packs | One-pagers and proposals stay DRAFT | Admin > Service packs |
+| 8 | Approve replacing the legacy service packs with the four products (needs re-seeding) | Proposal drafts and one-pagers still use legacy wording | Guide section 12 |
 | 9 | Review and approve sales and client templates | Templates stay DRAFT | Admin > Knowledge items |
-| 10 | Contact details, bio and claims on landing/profile copy | Nothing public until approved | sales/10 |
+| 10 | Website copy, contact details, bio, which products to sell first | Nothing public until approved | `website/content.py`, `/site-content/`, guide section 11 |
 | 11 | AI provider (D-005) | Stays disabled until decided and C-004 answered | INTEGRATIONS_AND_DEPLOYMENT.md |
 | 12 | Hosting (D-008) | Stays local | Deployment plan template |
-| 13 | Rehearse the demo on your PC (demo database already built there) | Showcase marked NEEDS DERRICK until then | sales/05 |
+| 13 | Walk through the fictional product demo on your PC | Demo script is LEGACY wording | `/demo/` in preview mode |
 | 14 | Off-laptop encrypted backup location | Backup marked ready only with recent backups | Section 7 |
 
 ## 13. Top risks
 
-Unclear legal position on data processing and direct marketing (C-001, C-003, C-005); receivables treated as debt collection (C-008); untested demand (all hypotheses untested); one-person capacity (scenarios sheet); laptop loss (encryption and off-laptop backups); a manual prompt pasted into an outside AI tool with real data (warning in app). Register: Admin > Governance > Risks.
+Unclear legal position on data processing and direct marketing (C-001, C-003, C-005); client agent errors, roles and liability (C-014); WhatsApp AI terms and fee changes (C-006); Google review policy and API access (C-007); untested demand (all hypotheses untested); one-person capacity (scenarios sheet); laptop loss (encryption and off-laptop backups); a manual prompt pasted into an outside AI tool with real data (warning in app). Register: Admin > Governance > Risks.
 
 ## 14. Deliberately disabled
 
@@ -150,10 +153,16 @@ Plan phases 0-6 and readiness phases A-I: committed tests; backup/restore/status
 
 ## 18. Public website (local preview, not published)
 
-**Routes (public preview mode only):** `/` home, `/services/`, `/services/whatsapp-conversion/`, `/services/b2b-leads/`, `/services/maps-reviews/` (add-on), `/how-it-works/`, `/about/`, `/faq/`, `/contact/`, `/demo/` and `/demo/tour/`. Receivables (`/services/receivables-admin/` and its demo page) returns "not found" until C-008 clears. In normal mode these return "not found" and `/` is the login-protected dashboard. Internal review page: `/site-content/` (login required).
+**Updated 7 Dec 2026 for the AI agents and workflows model.**
 
-**Files:** `website/content.py` (every word of public copy, contact settings, launch blockers), `website/views.py`, `website/context.py`, `templates/website/`, `templates/showcase/` (now in the site style), `templates/workspace/site_content.html`, `core/middleware.py` (public paths, read-only, Content-Security-Policy blocking scripts, frames, outside assets and form posts), `tests/test_website.py`.
+**Routes (public preview mode only):** `/` home, `/services/` products, `/services/whatsapp-ai-receptionist/`, `/services/b2b-lead-aggregation/`, `/services/appointment-setter/`, `/services/google-review-system/` (bonus add-on), `/how-it-works/` (10 steps), `/about/`, `/faq/`, `/contact/`, `/demo/` and `/demo/<product>/` (fictional scenes). Legacy pages (old services, receivables, the old guided tour) return "not found". In normal mode the public pages return "not found" and `/` is the login-protected dashboard. Internal review page: `/site-content/` (login required).
 
-**Awaiting your approval:** all content blocks (DRAFT), contact details (none set), form destination, privacy notice and consent text (counsel, C-002), legal name (C-012), founder bio, platform wording (C-006, C-007), hosting plan (D-008). Checklist: guide section 10.
+**Files:** `website/content.py` (all copy, contacts, product availability, legacy list, launch blockers, each with status), `website/demo_scenes.py` (fictional scenes), `website/views.py`, `website/context.py`, `templates/website/`, `templates/showcase/base.html`, `templates/workspace/site_content.html`, `core/middleware.py`, `tests/test_website.py`, `tests/test_showcase.py`.
 
-**Not implemented on purpose:** form submission, deployment, domain, analytics, any third-party service.
+**Local preview:** see the guide, section 11.
+
+**Known limitations:** demo scenes are static fictional examples, not a running agent; no agent runtime, AI provider, WhatsApp, calendar or Google integration exists in this repository; the internal service packs and proposal drafts still use legacy wording.
+
+**Awaiting approval:** all copy (DRAFT), contact details (none set), form destination and security, privacy notice and consent (C-002), legal name (C-012), founder bio, platform claims (C-006, C-007, C-014), hosting (D-008).
+
+**Not implemented on purpose:** form submission, deployment, domain, analytics, integrations, any third-party service.

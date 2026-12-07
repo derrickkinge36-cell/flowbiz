@@ -47,8 +47,8 @@ def launch_areas():
     add("Acquisition", "Outreach templates", READY if sales.exists() and not sales.exclude(status="approved").exists() else DRAFT,
         f"{sales.filter(status='approved').count()} of {sales.count()} approved", "/admin/knowledge/knowledgeitem/?key__startswith=sales-")
     add("Acquisition", "Sales documents", *_docs_status("sales"), link="/library/")
-    add("Acquisition", "Demo showcase", NEEDS_DERRICK, "Built and tested on Linux. Run demo_reset on your PC and rehearse the talk track once.",
-        "/library/sales/05_DEMO_SCRIPT.md")
+    add("Acquisition", "Demo showcase", NEEDS_DERRICK, "Fictional scenes for the four products (public preview /demo/). Walk through them; legacy walkthroughs hidden.",
+        "/library/guide/FOUNDER_OPERATING_GUIDE.md")
     from website import content as site
     unapproved = [n for n, st, _ in site.all_blocks() if st not in (site.APPROVED, site.RETIRED)]
     add("Acquisition", "Public website (local preview)", READY if not unapproved and site.contact_ready() else NEEDS_DERRICK,

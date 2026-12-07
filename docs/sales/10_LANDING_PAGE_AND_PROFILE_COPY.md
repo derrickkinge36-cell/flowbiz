@@ -1,6 +1,7 @@
 # Landing page and capability profile copy
 
-Status: DRAFT
+Status: RETIRED
+LEGACY (7 Dec 2026): describes the previous offer. Replaced by the AI agents and workflows products; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 For local preview only. No domain, hosting or publishing until Derrick approves (D-008). Contact details, legal notices and any claim marked [APPROVE] need Derrick's approval.
 
 ## Headline

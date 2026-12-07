@@ -1,6 +1,7 @@
 # Outreach and meeting message templates
 
 Status: DRAFT
+LEGACY WORDING (7 Dec 2026): written for the previous human-run offer. Rewrite before use; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 Nothing here is sent by the app. You copy, personalise and send from your own account, after checking permission and suppression. Keep one clear ask per message. Square brackets are placeholders. The same texts are in the app as DRAFT templates (Knowledge > key starting "sales-").
 
 ## 1. Ask a contact for a warm referral

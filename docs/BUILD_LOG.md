@@ -308,5 +308,25 @@ Code: temp clone at %TEMP%\flowbiz-src moved to 3c39c7e, copied in with robocopy
 - `db_status`: real database intact, integrity ok, 0 unapplied migrations, 1 user, DEBUG off, demo mode off.
 - This entry and the readiness matrix update were committed after the run (doc-only, 4526fb2 and 62787b5). They reach the PC with the next code copy.
 
+## Website and guide for the AI agents and workflows model (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Why:** Derrick's spec of 7 Dec 2026 (12:43 UTC) changed the business model: FLOWBIZ designs, configures and implements AI agents and workflows for other businesses. The site and guide built earlier the same day described the previous human-run offer.
+
+**Built:**
+- Public site rewritten (`website/content.py`, all DRAFT): four products (WhatsApp AI Receptionist, B2B Lead Aggregation Workflows, Appointment Setter Agent, Google Listing Review System as bonus add-on), each with what it does, what's agreed per deployment, access needed, safeguards, what it won't do and what isn't promised; ten-step how-it-works; about; FAQ; contact (form still off, no contacts invented).
+- The site explains that client authorisation and scope determine each deployed agent's actions, and that FLOWBIZ's internal assistants stay draft-only.
+- New fictional demo scenes (`website/demo_scenes.py`, `/demo/<product>/`): receptionist handing over a custom request, leads merged from approved sources with freshness and review, an appointment held as a draft for a person without calendar access, and a neutral review request sent to everyone with a negative review escalated.
+- Legacy: human-run follow-up and receivables listed as RETIRED in `website/content.py`; old per-service walkthroughs and guided tour hidden from the public preview (`LEGACY_SHOWCASE_PUBLIC = False`); old one-pagers and landing copy marked RETIRED; old templates, demo script, objections and generated playbooks marked LEGACY (export_playbooks now writes the note). Nothing deleted.
+- Platform checks recorded with dates and URLs: docs/readiness/02_PRODUCT_PLATFORM_CHECKS.md (WhatsApp Business Solution Terms AI-provider clause, WhatsApp pricing changes, Google review policy, Business Profile API access, Google Calendar API pricing). New readiness item C-014 (client-deployed agents: roles, liability, agreement); C-006 and C-007 questions updated (new installs; existing databases keep their rows: seed uses get_or_create).
+- Founder operating guide v2 (docs/guide/FOUNDER_OPERATING_GUIDE.md): products, role split, the 15-stage journey with app paths and stated gaps, inputs/approvals table, pilot template with Derrick placeholders, per-product delivery/QA/escalation/monitoring/incidents/reporting/change/close, synthetic testing method, lawyer and accountant questions, weekly routine, website checklist, outdated materials list.
+- Launch Book sections 1, 2, 12, 13 and 18 updated; README updated; readiness demo row updated.
+
+**Checks:** Playwright screenshots (1280 px and 390 px, no horizontal scroll) reviewed. Banned-claims test extended (no "answer anything", "24/7", guarantees, percentages, prices).
+**Migrations:** none. Database untouched.
+**Linux:** `python manage.py test tests` -> **111 tests, OK**.
+**Windows:** pending (run 4).
+
+**Known gaps:** no agent runtime or integrations exist (by design until approved); internal service packs and proposal drafts still use legacy wording (decision 8 in the Launch Book); workflow assessments and synthetic test runs have no dedicated app record (guide gives workarounds).
+
 ## Next
 Derrick reviews the website preview and the founder guide, fills in `website/content.py` items, and works through Launch Book section 12. Stage 4 (paying pilots) follows those decisions. Public hosting stays off until a written plan is approved.

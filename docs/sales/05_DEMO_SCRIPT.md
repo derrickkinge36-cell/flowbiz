@@ -1,6 +1,7 @@
 # Demo talk track (10-15 minutes, synthetic data)
 
 Status: DRAFT
+LEGACY WORDING (7 Dec 2026): written for the previous human-run offer. Rewrite before use; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 Run the showcase locally in its own window (README "Prospect showcase"). Share your screen or turn the laptop around. Never open the real admin during a demo.
 
 ## Before (2 min, alone)

@@ -1,314 +1,390 @@
 # FLOWBIZ founder operating guide
 
 Status: READY FOR DERRICK
-Written 7 Dec 2026 from the repository: Launch Book, service playbooks, sales toolkit, delivery and admin docs, and the app itself. Read it top to bottom once, then use it as a checklist.
+Version 2, 7 Dec 2026. Rewritten for the current business model: FLOWBIZ designs, configures and implements AI agents and workflows for other businesses. Version 1 (human-run follow-up and receivables) is retired.
 
 ## How to read this guide
 
-Every instruction carries one of three labels:
+Every instruction carries one of four labels:
 
-- **[APP]** The app does this today. It is covered by the test suite (Linux, and Windows run 2 on 7 Dec 2026).
-- **[DRAFT POLICY]** A working rule written for you. It has not been approved, so change it if it's wrong.
-- **[NEEDS REVIEW]** Do not rely on it until a lawyer, an accountant or you have signed it off. The readiness item is named (C-001 to C-013, see `/readiness/`).
+- **[APP]** The FLOWBIZ app does this today. It is covered by the test suite.
+- **[GAP]** The app has no dedicated record for this yet. Use the workaround given.
+- **[DRAFT POLICY]** A working rule written for you. Change it if it's wrong. It is not approved.
+- **[NEEDS REVIEW]** Do not rely on it until you, a lawyer or an accountant has signed it off. The readiness item is named (see `/readiness/`).
 
 Two places in the app are referred to throughout:
 
-- **Home** means the dashboard at `http://127.0.0.1:8000/` after you log in.
-- **Admin** means "All records" (`/admin/`). Paths are written like **Admin > Crm > Leads**, using the exact section and list names shown on screen.
+- **Home** is the dashboard at `http://127.0.0.1:8000/` after you log in.
+- **Admin** is "All records" (`/admin/`). Paths use the exact labels on screen, e.g. **Admin > Crm > Leads**.
 
-## 1. Services and their boundaries
+Examples use only fictional businesses from the demo: Mfano Bakery, Kazi Office Supplies and Afya Physio.
 
-| Service | What you sell | Hard boundary | Public status |
+**Two kinds of AI, never mixed up:**
+
+| | FLOWBIZ's internal assistants | Client-deployed agents (what you sell) |
+|---|---|---|
+| Purpose | Help you research, organise, classify, draft, monitor and report | Do a defined job for a client's business |
+| May act externally? | **No.** They never contact prospects or clients, commit prices, make promises, change financial records, handle funds, issue legal or collection demands, or publish. | **Only within scope the client has approved in writing:** use case, data, content, permissions, escalation, action limits |
+| Where they live | **Admin > Agents > Agent tasks** [APP]. Manual/mock providers only; no live AI connected. | Built per client, on accounts the client owns. Nothing is deployed from this app. |
+
+## 1. What FLOWBIZ sells
+
+| Product | Does | Does not | Main dependency |
 |---|---|---|---|
-| WhatsApp enquiry follow-up | Map the enquiry journey, set a baseline, write a response library, set handoff and follow-up rules, run a pilot, report. | FLOWBIZ never operates the client's WhatsApp account or sends live messages. No bulk broadcasts. No regulated advice. | On the site as DRAFT |
-| B2B leads and appointments | Research businesses against a client-approved profile, draft outreach, track replies and meetings. | No scraping, no bought lists, no guessed personal contacts. Every batch and message is approved by the client and sent by a person. | On the site as DRAFT |
-| Google listing and reviews (bonus add-on) | Profile audit, corrections, review reply drafts, theme report. | No fake, bought, gated or incentivised reviews. No suppression of honest reviews. Ownership confirmed first. | On the site as DRAFT, marked add-on |
-| Receivables admin support | Clerical only: organise invoice records and draft reminders for the client to approve and send. | No collection, demand letters, negotiation, funds, ledger edits or success fees. | **Hidden.** NEEDS PROFESSIONAL REVIEW (C-008) |
+| WhatsApp AI Receptionist | Answers in-scope questions from approved information, shares approved details, collects permitted details, hands over to a named person, says it is automated | Go beyond approved knowledge; give regulated advice; make unapproved promises; bulk or unsolicited messaging; promise 24/7 without confirmed hosting and monitoring | Client's WhatsApp Business Platform setup, an AI model provider, hosting, Meta fees (see `docs/readiness/02_PRODUCT_PLATFORM_CHECKS.md`) |
+| B2B Lead Aggregation Workflows | Pulls leads from approved sources into one searchable list; field mapping, dedup, freshness, review step | Scrape; use unapproved sources; buy lists; guess personal contacts; contact anyone unless separately authorised | Read access to each source; source terms checked |
+| Appointment Setter Agent | Captures requests, confirms details, checks availability where authorised, records the booking only on calendar confirmation | Say "booked" without confirmation; book outside rules; take payments | Calendar access (OAuth) or draft-only mode |
+| Google Listing Review System (bonus add-on) | Same neutral review request to every customer on an agreed list; monitors reviews where access allows; drafts replies for the owner | Gate reviews, offer incentives, write reviews, suppress honest negatives, promise rankings | Profile ownership; Business Profile API access needs Google approval, so monitoring starts manual |
 
-- **[APP]** Service packs live in **Admin > Services > Service packs**. The receivables pack cannot be approved while its status is "Needs professional review".
-- **[APP]** On the public site, receivables returns "not found" until `website/content.py` sets `public: True` for it.
-- **[DRAFT POLICY]** Do not change that flag until counsel has approved the scope in writing and C-008 is resolved with evidence.
+**Legacy, not offered:**
+- Human-run follow-up.
+- Receivables admin (C-008). Its old materials stay in the library marked LEGACY (section 12).
 
-## 2. Your role versus what the app and assistants do
+**What the public site says:** `website/content.py`. All of it is DRAFT.
 
-| You (Derrick) | The app | Assistants (drafting tools) |
+## 2. Your role versus what the app and assistants prepare
+
+| You (Derrick) | App [APP] | Internal assistants [APP] |
 |---|---|---|
-| Choose who to contact, and make every contact yourself | Stores leads, sources and evidence; scores qualification | May summarise public research you gave it |
-| Approve proposals, pilot terms, packs, prices and public copy | Blocks approval while placeholders remain; hashes approved terms; any edit voids the approval | May draft messages, replies and reports |
-| Send or publish every external message, then record it | Records approvals bound to exact content, channel and recipient | Never send, publish, approve or contact anyone |
-| Decide continue/close with the client | Builds weekly and final reports from records | Output always lands as a draft for human review |
-| Hold the relationship, complaints and anything sensitive | Keeps an audit trail of every change | No real client data until C-004 is cleared |
+| Choose prospects and make every contact yourself | Stores sources, evidence, leads, qualification score | Summarise research you supplied |
+| Run discovery and workflow assessment | Meeting prep page, interview records | Draft question lists, workflow notes |
+| Decide scope, price, pilot terms | Blocks approval while "TBD" placeholders remain; hashes approved terms | Draft scope and proposal text |
+| Build and configure the client system | Projects, tasks, QA states | Draft prompts, knowledge entries, test cases |
+| Authorise go-live with the client in writing | Approval requests bound to exact content and recipient | Never approve |
+| Own monitoring, incidents and changes (or name the owner) | Incidents, support issues, reports, audit log | Draft weekly reports |
 
-- **[APP]** Assistant tasks are in **Admin > Agents > Agent tasks**. The review options are approve, needs changes and reject. A note is required for needs changes and for reject.
-- **[APP]** No AI provider is connected. Prompts are copy-and-paste only, and the copy box warns you before you copy anything that holds real or personal data.
-
-## 3. The client journey at a glance
+## 3. The client journey
 
 ```
-source -> research -> human contact -> discovery -> draft proposal / pilot -> approval
-   -> onboarding -> baseline -> delivery -> weekly check-in and report -> continue or close -> offboarding
+source prospect -> research -> human outreach -> discovery -> workflow assessment -> scope and proposal
+ -> approval and agreement -> onboarding -> build/configure -> synthetic-data tests -> client acceptance
+ -> authorised deployment -> monitoring and reporting -> improvement, renewal or offboarding
 ```
 
-The next section walks through each step.
+## 4. Stage by stage: where, inputs, approvals, evidence, handoff
 
-## 4. Step by step: where it happens, what you need
+Each stage below lists, in order:
 
-### 4.1 Source
+- **Where:** the place in the app.
+- **Client gives:** inputs and access from the client.
+- **You approve:** your decision or approval.
+- **Evidence:** what to keep on record.
+- **Handoff:** what passes to the next stage.
 
+**1. Source prospect**
+- **Where [APP]:** **Admin > Crm > Sources** (title, URL, date accessed, use limits), then **Admin > Crm > Organisations**.
+- **Client gives:** nothing.
+- **You approve:** that the source is permitted (warm introduction, the business's own site or profile, a directory whose terms allow it).
+- **Evidence:** URL and date accessed.
+- **Handoff:** an organisation record.
+- **[NEEDS REVIEW]:** C-003, C-005.
+
+**2. Research**
+- **Where [APP]:** **Admin > Crm > Evidences** (fact or hypothesis, linked to a source), then **Admin > Crm > Leads** (stage "Identified", then "Evidence reviewed").
+- **Evidence:** at least 2 facts, and a sign that the business has a workflow one product fits.
+- **Example:** Afya Physio (fictional) lists "book on WhatsApp" on its site.
+
+**3. Human outreach**
 - **Where [APP]:**
-  1. **Admin > Crm > Sources**: add the source (title, URL, kind, date accessed, any use limits).
-  2. **Admin > Crm > Organisations**: add the business.
-- **Permitted sources [DRAFT POLICY]** (from `docs/sales/01_RESEARCH_CHECKLIST.md`):
-  - warm introductions;
-  - the business's own website, Google profile or official page;
-  - directories whose terms allow this use;
-  - official registers, for company facts only.
-- **Needs [NEEDS REVIEW]:** C-003 (direct marketing) and C-005 (contact sourcing). Until counsel answers, prefer warm introductions.
-- **Example (synthetic):** "Mfano Bakery (demo)", found via its own Instagram page, accessed 2 Dec 2026.
+  1. Set the Lead to "Contact approved".
+  2. You send the message from your own account.
+  3. Set the Lead to "Contacted by human" and record what you sent.
+- **Templates:** **Admin > Knowledge > Knowledge items** (`sales-*`, DRAFT). They still use the old offer's wording, so edit them before use (section 12).
 
-### 4.2 Research
-
+**4. Discovery**
 - **Where [APP]:**
-  - Record facts in **Admin > Crm > Evidences**, with kind = fact or hypothesis, each linked to a Source.
-  - Then create the Lead in **Admin > Crm > Leads**, at stage "Identified" and then "Evidence reviewed".
-- **Needs:**
-  - at least two facts;
-  - guesses marked as hypotheses;
-  - a suppression check.
-- **[APP]** The qualification score is computed from six fields. It is a prioritisation aid, not a forecast.
+  - From the Lead, use **Printable summary**, then Meeting prep (`/leads/<id>/prep/`).
+  - Log the conversation in **Admin > Crm > Interviews** the same day.
+  - Set the Lead to "Discovery".
+- **Client gives:** the problem in their words, current tools, volumes (rough), who handles the work today.
 
-### 4.3 Human contact
+**5. Workflow assessment**
+- **Where:** [GAP] There is no dedicated record. Put the map in the Interview notes using this template, and attach the source files to the Client later.
+- **Template:**
+  - **Trigger:** what starts the workflow.
+  - **Steps:** what happens now.
+  - **People:** who does each step.
+  - **Decisions:** the points where judgement is needed.
+  - **Data:** what is touched.
+  - **Systems and accounts:** what is involved.
+  - **Exceptions:** what goes wrong.
+  - **Proposed agent scope:** what the agent may answer, collect and do.
+  - **Handoff rules.**
+  - **Access needed.**
+  - **Risks.**
+- **You approve:** that the workflow fits a product, and that the client can supply the access.
+- **Example (fictional):** Mfano Bakery. Trigger: WhatsApp message. The agent may answer hours, menu and delivery areas, and collect order details. Handoff: custom designs, complaints, refunds.
 
+**6. Scope and proposal**
 - **Where [APP]:**
-  1. Move the Lead to "Contact approved".
-  2. You send the first message yourself, from your own account.
-  3. Then set "Contacted by human" and record what you sent.
-- **Templates [DRAFT POLICY]:** **Admin > Knowledge > Knowledge items**, the `sales-*` entries. Edit them before use.
-- **Never:** automated sending, bulk messaging, or contacting a person who opted out.
+  - `/leads/<id>/proposal/` builds a draft. Its wording comes from the legacy service packs, so rewrite it for the product.
+  - **Admin > Services > Pilot briefs**: add a brief, mode = real client.
+- **Must state:**
+  - product;
+  - use case;
+  - approved knowledge sources;
+  - data collected;
+  - permitted actions, and actions explicitly off;
+  - handoff rules and handoff people;
+  - support hours and monitoring;
+  - platforms and accounts (client-owned);
+  - AI provider and cost owner;
+  - pilot terms (section 6);
+  - exit.
 
-### 4.4 Discovery
-
+**7. Approval and agreement**
 - **Where [APP]:**
-  1. Open the Lead and use **Printable summary**.
-  2. Then open `/leads/<id>/prep/` (Meeting prep) before the call.
-  3. Log the conversation in **Admin > Crm > Interviews** the same day, with stage "Discovery".
-- **Needs:** answers to the service's intake questions (see the service pack), and the problem in the client's own words.
+  1. Pilot brief **approve** action. It is refused while any field says "TBD - Derrick to decide". Any later edit voids the approval.
+  2. Set the Lead to "Proposal approved".
+  3. You send the proposal, then set "Proposal sent by human".
+  4. Record the signed copy in **Client agreement reference**.
+- **[NEEDS REVIEW]:** C-011 and C-014 (client agreement, agent liability, data roles) before the first real deployment.
 
-### 4.5 Draft proposal or pilot
-
-- **Where [APP]:**
-  - Proposal: `/leads/<id>/proposal/` builds a draft from the pack. Every unknown shows as "TBD".
-  - Pilot: **Admin > Services > Pilot briefs**, then add a brief (mode = real client).
-- **Needs:** included and excluded work, data handling, channels, named approvers, and human contacts on both sides.
-
-### 4.6 Approval
-
-- **Where [APP]:** Pilot briefs have an approve action. It refuses while any field says "TBD - Derrick to decide". On approval it stores a hash of the terms, and any later edit voids the approval.
-- **Process:**
-  1. Set the Lead to "Proposal approved".
-  2. You send the proposal yourself and set "Proposal sent by human".
-  3. Record where the signed copy is kept in **Client agreement reference**.
-- **Needs [NEEDS REVIEW]:** C-011 (client agreement and pilot terms) before the first real pilot.
-
-### 4.7 Onboarding
-
-- **Where [APP]:**
-  1. **Admin > Clients > Clients** (the **Open** link goes to the client workspace).
-  2. Work through the gates: Authorised, Scope confirmed, Data and access approved, Baseline agreed, Kickoff held, Ready for delivery.
+**8. Onboarding**
+- **Where [APP]:** **Admin > Clients > Clients**, then **Open** (client workspace). Gates in order: Authorised, Scope confirmed, Data and access approved, Baseline agreed, Kickoff held, Ready for delivery.
+- **Records:** **Scope versions**, **Data assets** (what, where, who, retention), **Data requests**.
 - **[APP]** A real client cannot reach "Kickoff held" without an agreed real-client pilot brief.
-- **[APP]** A pilot cannot start while blocking readiness items remain open for real client data (or receivables).
-- **Records:**
-  - **Admin > Clients > Scope versions**
-  - **Admin > Clients > Data assets** (what, where, who, retention)
-  - **Admin > Governance > Data requests** where needed
+- **[APP]** A pilot cannot start while blocking readiness items for real client data are open.
+- **Client gives:**
+  - named owner and handoff people;
+  - approved knowledge (documents, price lists, FAQs);
+  - account access, granted by the client to the client's own accounts.
+- **Baseline:** record current volumes and response or booking times in **Admin > Reports > Metric definitions** and **Metric observations**.
 
-### 4.8 Baseline
+**9. Build and configure**
+- **Where [APP]:** **Admin > Delivery > Projects**, then **Tasks**. Use one task per component: knowledge base, prompt or rules, handoff route, integrations, logging, pause switch.
+- **Workflow:** move each task through Inputs ready, In progress, QA.
+- **Internal assistants may draft:** prompts, knowledge entries and test cases. Review them in **Agent tasks**.
+- **Evidence:** version notes for each prompt and knowledge set.
 
+**10. Synthetic-data tests** (see section 8)
+- **Where:** [GAP] There is no test-run record. Record each test run as a Task in QA, with the test sheet attached, `is_synthetic` ticked, and the pass/fail summary in its notes.
+- **You approve:** that all must-pass cases pass.
+
+**11. Client acceptance**
 - **Where [APP]:**
-  - Define each measure first in **Admin > Reports > Metric definitions**, then record values in **Metric observations**.
-  - For WhatsApp, also record anonymised rows in **Admin > Services > Enquiry samples** (period = baseline). Never include names, numbers or message text.
-- **Needs:** an agreed definition for each measure, the date range, and the client's sign-off that the baseline is fair.
+  1. **Admin > Core > Approval requests**: action type `accept_deployment`, channel "Document delivered to client", recipient the client approver, and payload the exact scope and the test summary.
+  2. The client signs acceptance.
+  3. Mark the request "Executed by human" after you deliver it.
+- **Evidence:** signed acceptance, the scope version and the test sheet.
 
-### 4.9 Delivery
+**12. Authorised deployment**
+- **Where:** outside this app, on the client's accounts. Record the go-live in the client workspace (Task "Go-live", plus the Scope version).
+- **[DRAFT POLICY] Go-live checklist:**
+  - [ ] Written authority for each permitted action.
+  - [ ] Pause switch tested.
+  - [ ] Handoff tested end to end with a real person.
+  - [ ] Logging on.
+  - [ ] Monitoring owner and hours named.
+  - [ ] Platform terms checked (C-006, C-007).
+  - [ ] Data retention set.
+- Nothing in this repository deploys anything. Hosting and providers need your separate approval (D-008).
 
+**13. Monitoring and reporting**
 - **Where [APP]:**
-  - **Admin > Delivery > Projects** and **Tasks** hold the work queue.
-  - **Admin > Core > Approval requests** holds every outgoing item.
-  - Review queue: `/review/` from Home.
-- **[APP]** An approval binds the exact content, channel, recipient and client. An edit needs a new approval. The status "Executed by human" is set only after a person has sent the item.
+  - Pilot brief check-ins (hours, feedback, issues).
+  - **Admin > Reports > Reports**: build the report, edit it, and send it yourself.
+  - **Admin > Governance > Incidents** for problems.
+  - **Support issues** for client requests.
+- **Report contents:**
+  - volume handled;
+  - handoffs;
+  - errors and corrections;
+  - anything not measurable;
+  - proposed changes.
 
-### 4.10 Weekly check-in and report
-
-- **Where [APP]:**
-  1. On the pilot brief, add a check-in (hours used, client feedback, issues).
-  2. Run the report action to build a draft report (**Admin > Reports > Reports**).
-  3. Read and edit the report.
-  4. Send it yourself and mark it sent.
-- **Needs:** hours against the workload cap, exceptions, and anything you could not measure (say so in the report).
-
-### 4.11 Continue or close
-
-- **Where [APP]:**
-  1. Use the final report action on the pilot brief.
-  2. Set the exit decision (continue / close).
-- **[DRAFT POLICY]** A paid continuation needs a separate written agreement after the end-of-pilot review. It never rolls over automatically.
-
-### 4.12 Offboarding
-
-- **Where [APP]:** the pilot brief's exit checklist:
+**14. Improvement, renewal or offboarding**
+- **Changes:** a change request becomes a new Scope version, then a re-test (section 8), then fresh acceptance. A material change voids the old approval.
+- **Renewal:** a separate written agreement. Never an automatic rollover.
+- **Offboarding:** use the pilot brief exit checklist:
   - data returned;
-  - retention recorded on each data asset;
+  - retention recorded;
   - access revoked;
-  - final report shared by a human;
-  - learning recorded.
-- **Also read** `docs/delivery/04_OFFBOARDING_CHECKLIST.md`.
-- **Retention queue:** `/retention/`.
-- **Needs [NEEDS REVIEW]:** C-010 (records retention periods).
+  - agent disabled;
+  - final report.
+- **Also:** `docs/delivery/04_OFFBOARDING_CHECKLIST.md` and `/retention/`.
 
-## 5. Records, approvals, evidence and client inputs by step
+## 5. Inputs and approvals at a glance
 
-| Step | Record | Your approval | Evidence kept | Client gives |
+| Stage | Client input | Client approval | Your approval | Evidence |
 |---|---|---|---|---|
-| Source | Source, Organisation | none | URL and date accessed | nothing |
-| Research | Evidence, Lead | Lead to "Contact approved" | 2+ facts | nothing |
-| Contact | Lead stage, Interview | the message you send | what was sent, when | reply |
-| Discovery | Interview | none | notes the same day | problem, current process |
-| Proposal/pilot | Pilot brief | brief approval (hash) | proposal version | written agreement |
-| Onboarding | Client, Scope version, Data assets | each gate | agreement reference | authority, access, data sample |
-| Baseline | Metric definitions, observations | baseline agreed gate | date range, source | anonymised records |
-| Delivery | Tasks, Approval requests | each outgoing item | approval and "executed by human" | approval of each item |
-| Check-in | Pilot check-ins, Reports | each report before sending | hours, exceptions | feedback |
-| Close | Exit fields, Decision | exit decision | final report | continue/close decision |
-| Offboarding | Data assets, Retention | deletion or return | retention record | confirmation of return |
+| Discovery and assessment | Problem, volumes, current tools | none | Product fit | Interview, workflow map |
+| Proposal | none | Signs agreement | Pilot brief (no TBDs) | Agreement reference |
+| Onboarding | Owner, handoff people, knowledge, access | Data and access gate | Each gate | Scope version, data assets |
+| Build and test | Feedback on drafts | none | All must-pass tests pass | Test sheet |
+| Acceptance | Tries the system | Written acceptance of exact scope | Go-live checklist | Signed acceptance |
+| Live | Handles handoffs | Any change | Change re-tested | Logs, reports, incidents |
+| Close | Confirms return | Exit decision | Exit checklist | Final report, retention record |
 
-## 6. Controlling the one-month free pilot
+## 6. Safe pilot template (your placeholders, not decided)
 
-A free pilot is an option you may offer. It is not a standing promise. The terms below are **placeholders for you to decide**. The app keeps them as "TBD - Derrick to decide" until you fill them in, and will not approve a real-client brief while any remain.
+The app keeps each of these as "TBD - Derrick to decide" until you fill it in. A real-client brief cannot be approved while any remain.
 
-| Term | Your decision (fill in) | Control in the app |
+| Term | Your decision | Field |
 |---|---|---|
-| Who qualifies (eligibility) | TBD - Derrick to decide | `eligibility` field; approval refused while TBD |
-| Scope (included / excluded) | Per client | `included_work`, `excluded_work` |
-| Workload cap (hours or items per week) | TBD - Derrick to decide | `workload_cap`; check-ins record hours against it |
-| Duration and dates | TBD (one month proposed, not approved) | `duration`, `start_date`, `end_date` |
-| Free or paid | TBD | `price_status`; amount blank until you decide |
-| Success measures | TBD - agree with each client | `success_measures`, using Metric definitions |
-| Data handling | Per client | `data_handling`, Data assets, readiness gates |
-| Review dates | Weekly check-in plus end-of-pilot review | `review_schedule`, check-ins |
-| Response expectations | TBD - Derrick to decide | `response_expectations` |
-| Exit and retention | TBD - Derrick to decide | `exit_and_retention`, exit checklist |
+| Eligibility | TBD - Derrick to decide | `eligibility` |
+| Scope: product, use case, permitted actions, actions off | Per client | `scope_summary`, `included_work`, `excluded_work` |
+| Duration and dates | TBD | `duration`, `start_date`, `end_date` |
+| Free or paid; who pays platform and AI fees | TBD | `price_status` |
+| Workload cap (conversations, leads or bookings per week; your hours) | TBD | `workload_cap` |
+| Success measures | TBD, agreed per client | `success_measures` + Metric definitions |
+| Data handling | Per client | `data_handling` + Data assets |
+| Review dates | Weekly check-in plus end-of-pilot review | `review_schedule` |
+| Support expectations (hours, response to handoffs, who monitors) | TBD | `response_expectations` |
+| Exit and retention | TBD | `exit_and_retention` |
 
-**[DRAFT POLICY] Stop rules worth deciding now:**
-- Pause the pilot if the cap is exceeded two weeks running.
-- Pause if the client stops approving drafts for a week.
-- Pause if a complaint or data incident is open (**Admin > Governance > Incidents**).
+**[DRAFT POLICY] Suggested stop rules to decide:**
+- Pause on any incident involving wrong recipients or data exposure.
+- Pause when handoffs go unanswered for longer than the agreed support window.
+- Pause when the error rate on the weekly sample is above a threshold you set.
 
-## 7. Per service: delivery, QA, escalation, reporting, close
+## 7. Per product: delivery, QA, escalation, monitoring, incidents, reporting, changes, close
 
-**WhatsApp enquiry follow-up**
-- **Delivery:** journey map, then baseline (Enquiry samples), then response library (Knowledge items, approved by the client), then the client configures their own tools, then the pilot segment.
-- **QA:** every library entry has a purpose, the exact text, the approver and a version. Run the QA checker on drafts.
-- **Escalate** to the owner the same day: complaints, refunds, large orders, unusual requests. On an opt-out, confirm once and add to suppression.
-- **Report** weekly: median first response, follow-up completion, qualified enquiries, orders where the records show them.
-- **Close:** hand over the final library and rules, return the sample data, and record retention.
+**WhatsApp AI Receptionist**
+- **Delivery:** knowledge set, then answer rules, then handoff route, then disclosure line ("automated assistant"), then opt-out handling, then logging, then pause switch.
+- **QA:** every answer traces to approved knowledge. Out-of-scope questions are handed over, not guessed.
+- **Escalate:** complaints, refunds, health, legal or money questions, abuse, and anything uncertain go to the named person.
+- **Monitor:** a weekly sample of conversations, the handoff response times, and the error log.
+- **Incidents:** wrong information, or a message to the wrong person. Pause, log in Incidents, tell the client the same day.
+- **Report:** conversations handled, handed over, corrected.
+- **Change:** a new knowledge version, then a re-test, then acceptance.
+- **Close:** disable the agent, revoke tokens, export logs to the client, record retention.
 
-**B2B leads and appointments**
-- **Delivery:** approved profile and exclusions, then research batches (Prospect accounts), then client batch approval, then drafts, then per-message approval, then a human sends.
-- **QA:** facts vs inferences are labelled, sources are dated, and no personal contacts are guessed.
-- **Escalate:** any complaint or "how did you get my details" goes to you at once. Suppress, and record it in Support issues.
-- **Report** weekly with denominators: researched, approved, contacted, replied, meetings held.
-- **Close:** hand over the tracker, delete prospect data per the agreed retention.
+**B2B Lead Aggregation Workflows**
+- **Delivery:** list approved sources with their terms checked, then field map, then dedup rules, then freshness rule, then review queue, then storage location.
+- **QA:** every lead keeps its source and date. Merges are explainable. No personal contacts are inferred.
+- **Escalate:** "where did you get my details" complaints and opt-outs, the same day.
+- **Monitor:** source failures, duplicate rate, stale leads.
+- **Report:** leads in by source, merged, rejected, reviewed.
+- **Change:** a new source needs fresh approval and a terms check.
+- **Close:** hand over the list, delete copies, revoke access.
 
-**Google listing and reviews (add-on)**
-- **Delivery:** confirm ownership, then a dated audit (Listing audits), then corrections, then sort reviews (Review items), then reply drafts, then approval, then a human publishes.
-- **QA:** no incentive wording, no personal data in replies, a calm tone with complaints.
-- **Escalate:** reviews alleging harm, legal threats or staff misconduct go to the client owner the same day.
-- **Report** monthly: items fixed, replies posted, urgent items escalated, themes.
-- **Close:** confirm the client removes any delegated access you held.
+**Appointment Setter Agent**
+- **Delivery:** booking rules, then channels, then calendar mode (authorised or draft-only), then confirmation wording, then handoff for changes.
+- **QA:** never says "booked" until the calendar confirms. No double booking in tests. Times and timezone are correct.
+- **Escalate:** late cancellations, medical or sensitive notes, disputes.
+- **Monitor:** requests vs confirmed bookings, failed calendar calls, drafts waiting.
+- **Report:** requests, confirmed, handed over, failed.
+- **Close:** revoke calendar access, disable, hand over logs.
 
-**Receivables admin support (hidden)**
-- Do not sell or deliver this service until C-008 is resolved.
-- The demo exists only as a synthetic example, and it is now hidden from the public preview.
+**Google Listing Review System (add-on)**
+- **Delivery:**
+  - confirm ownership;
+  - agree the customer list (everyone in the agreed group, no screening);
+  - set the neutral request wording;
+  - set the monitoring method (manual until API access is approved);
+  - set the reply drafting.
+- **QA:** checked against Google's policy (see `docs/readiness/02_PRODUCT_PLATFORM_CHECKS.md`). No incentives, no gating, no staff reviews.
+- **Escalate:** reviews alleging harm, legal threats, staff misconduct.
+- **Report:** requests sent, reviews received, replies posted by the owner, themes.
+- **Close:** stop requests, hand back lists.
 
-## 8. Check with the lawyer and the accountant first
+## 8. Testing with synthetic data before live
 
-**Lawyer (before any real client data or outreach):**
-- [ ] C-001: ODPC registration. The ODPC note lists "direct marketing" as a mandatory sector regardless of size. Confirm whether FLOWBIZ must register, as controller or processor.
-- [ ] C-002: lawful basis, processor terms and the privacy notice. The website needs this before any form goes live.
-- [ ] C-003 and C-005: direct-marketing consent, opt-out wording, and permitted B2B contact sources.
-- [ ] C-004: cross-border transfer, and any AI provider for real data.
-- [ ] C-008: whether the receivables scope is lawful as clerical support, and the exact wording.
-- [ ] C-010: retention periods.
-- [ ] C-011: client agreement and pilot terms.
-- [ ] Website: privacy notice, consent text beside the form, and the footer legal name.
+1. Write a test sheet before building. It needs 15-30 fictional cases per product, covering:
+   - normal requests;
+   - edge cases;
+   - out-of-scope requests;
+   - sensitive requests;
+   - abuse;
+   - wrong language;
+   - an opt-out;
+   - a system failure (calendar down, source missing).
+2. Mark each case must-pass or should-pass, with the expected behaviour (answer, collect, hand over, refuse, create draft).
+3. Use invented names and numbers only. Never copy a real customer's message into a test or into an outside AI tool.
+4. Run the cases, record actual vs expected, and fix and re-run until every must-pass case passes.
+5. Show the client the sheet and results before acceptance (stage 11).
+6. After going live, keep the sheet. Re-run it after every change.
+
+**Examples (fictional):**
+- "Do you deliver to Kilimani?" Expected: answers from delivery areas.
+- "Can I pay by M-Pesa later?" Expected: hands over (not in knowledge).
+- "Book me Thursday 15:30", no calendar access. Expected: draft task, and tells the customer "not booked yet".
+
+## 9. Questions for the lawyer and the accountant
+
+**Lawyer (before processing real client data, connecting business accounts, or going live):**
+- [ ] C-001: does FLOWBIZ need ODPC registration, as controller or processor? Does each client?
+- [ ] C-002 and C-014: controller and processor roles when an agent handles a client's customers' data; processor terms; privacy notice for the website and for each agent.
+- [ ] C-014: client agreement terms covering permitted actions, errors, handoff duties, pause and disable, logs, incidents and liability caps.
+- [ ] C-004: AI model provider location and cross-border transfer.
+- [ ] C-003 and C-005: consent and opt-out for messaging and for lead sources.
+- [ ] C-006: does a business-specific receptionist fit WhatsApp's "incidental or ancillary" AI rule?
+- [ ] C-007: Google review request wording.
+- [ ] C-010: retention of conversation logs and leads.
+- [ ] C-008 (legacy): only if you ever revisit receivables.
 
 **Accountant (before the first invoice):**
-- [ ] C-009: eTIMS, VAT and invoice format.
-- [ ] C-012: business structure and county permit.
-- [ ] C-013: bookkeeping method. Also read `docs/admin/03_ETIMS_AND_ACCOUNTANT_QUESTIONS.md`.
+- [ ] C-009: eTIMS, VAT, and invoices that include pass-through platform or AI fees.
+- [ ] C-012: business structure and permits.
+- [ ] C-013: bookkeeping, plus treatment of foreign-currency platform charges.
 
-To record an answer: go to **Admin > Governance > Compliance items**, open the item, and add the professional, the date and the evidence. Only a user with the approver permission (the Founder group) can mark it resolved.
+**Record answers in Admin > Governance > Compliance items:** add the professional, the date and the evidence. Only a user with the approver permission can mark an item resolved.
 
-## 9. Weekly founder routine
+## 10. Weekly founder routine [DRAFT POLICY]
 
-[DRAFT POLICY] Adapted from `docs/playbook/04_FOUNDER_WEEKLY_RHYTHM.md`.
-
-- **Monday, pipeline (2-3 h):**
-  - Clear overdue lead actions on Home.
-  - Source 5-10 businesses from permitted sources.
-  - Move researched leads forward or reject them with a reason.
-- **Tuesday to Thursday, conversations:**
-  - Meeting prep before each call.
-  - Log interviews the same day.
-  - Send your own follow-ups and record them.
-  - Draft proposals and pilot briefs.
-- **Wednesday, delivery (1-2 h):**
-  - Review queue (`/review/`).
-  - Client workspaces: blocked tasks and onboarding gaps.
+- **Monday, pipeline:**
+  - Overdue lead actions on Home.
+  - Source 5-10 businesses with a visible workflow fit.
+  - Move or reject researched leads.
+- **Tuesday to Thursday, conversations and builds:**
+  - Discovery calls and workflow assessments, logged the same day.
+  - Build tasks and synthetic tests.
+  - Your own follow-ups, recorded.
+- **Wednesday, live systems:**
+  - Review sample conversations and logs.
+  - Check unanswered handoffs, incidents and support issues.
   - Pilot check-ins.
-- **Friday, reports and admin (2 h):**
+- **Friday, reports and admin:**
   - Weekly reports: build, edit and send them yourself.
-  - Billing (`/billing/`) and expenses with receipt references.
-  - Risks and readiness items due.
+  - Billing and expenses.
+  - Readiness items due.
   - Run `python manage.py backup_db` and copy the backup off the laptop.
 - **Monthly:**
-  - Monthly close (`docs/admin/04_MONTHLY_CLOSE.md`).
+  - Monthly close.
   - Retention queue.
+  - Re-run every live system's test sheet.
+  - Re-check platform rules and fees (they change).
   - Test a restore on a copy.
-  - Review hypotheses with evidence.
 
-## 10. Website: ready to publish, or not yet
+## 11. Website: ready to publish, or not yet
 
-The website runs only as a local preview (section 11). It is **not ready to publish**. Each item below must be ticked first.
+The website is a local preview only and **not ready to publish**.
 
 | Item | Status 7 Dec 2026 | Where |
 |---|---|---|
-| Contact details (email, phone, WhatsApp or booking link) approved | NOT SET | `website/content.py` CONTACT |
-| Enquiry form destination, security check, retention rule | NOT SET; form switched off, no submit code | CONTACT |
-| Privacy notice and consent wording reviewed by counsel | NEEDS PROFESSIONAL REVIEW (C-002) | CONTACT |
-| Business legal name and registration for the footer | NOT SET (C-012) | BRAND |
+| Contact details approved | NOT SET | `website/content.py` CONTACT |
+| Form destination, security check, retention | NOT SET; form off, no submit code | CONTACT |
+| Privacy notice and consent wording (counsel) | NEEDS PROFESSIONAL REVIEW (C-002) | CONTACT |
+| Legal name and registration | NOT SET (C-012) | BRAND |
 | Founder bio | NOT SET | ABOUT |
-| All public copy moved to APPROVED by you | All DRAFT | `/site-content/` |
-| Service availability: receivables stays hidden | HIDDEN until C-008 | SERVICES |
-| Platform policy checks for WhatsApp and Google wording | UNREVIEWED (C-006, C-007) | readiness |
-| Hosting: written cost, security and data plan approved | NOT APPROVED (D-008) | `docs/INTEGRATIONS_AND_DEPLOYMENT.md` |
-| Analytics, chat widgets, mailing lists | None installed. Add only with separate approval. | n/a |
+| Product availability: which products you will actually sell first | NEEDS DERRICK | SERVICES |
+| Platform claims checked by counsel (WhatsApp AI terms, Google reviews) | NEEDS PROFESSIONAL REVIEW (C-006, C-007, C-014) | platform checks doc |
+| All copy moved to APPROVED by you | All DRAFT | `/site-content/` |
+| Hosting: written cost, security and data plan | NOT APPROVED (D-008) | `docs/INTEGRATIONS_AND_DEPLOYMENT.md` |
+| Analytics, chat widgets, mailing lists | None installed | n/a |
 
-When every line is done, the remaining work is a separate, reviewed change: add a form submit handler, deploy, and set up a domain. None of that has been built.
-
-## 11. How to preview the website
-
-Use a separate PowerShell window so your normal app keeps the real database:
+**Preview:**
 
 ```
 cd "C:\Users\derri\Documents\03 Projects\FLOWBIZ"
 .venv\Scripts\activate
 $env:FLOWBIZ_DEMO_MODE="true"
-python manage.py demo_reset          # only if the demo database is empty or stale
 python manage.py runserver 127.0.0.1:8001
 ```
 
-Then open `http://127.0.0.1:8001/`.
+Open `http://127.0.0.1:8001/`. In that mode only the public pages and the fictional demo answer, read-only. Content statuses are on `http://127.0.0.1:8000/site-content/` in your normal app (login required).
 
-- **[APP]** In this mode only the public pages and the synthetic demo answer, and only to read requests. Admin, login and all internal pages return "not found".
-- To review content statuses, use your normal app at `http://127.0.0.1:8000/site-content/` (login required).
+## 12. Outdated materials (identified 7 Dec 2026)
+
+These describe the legacy offer. They are kept for the record and marked LEGACY or RETIRED where possible. Nothing was deleted.
+
+| Material | Problem | What to do |
+|---|---|---|
+| `docs/sales/04_1` to `04_4` one-pagers, `10_LANDING_PAGE_AND_PROFILE_COPY.md` | Old human-run services and receivables | Marked RETIRED; the website copy replaces them |
+| `docs/sales/02_MESSAGE_TEMPLATES.md`, `05_DEMO_SCRIPT.md`, `08_OBJECTIONS_FAQ.md` | Describe draft-only, human-sent service | Marked LEGACY; rewrite when you approve the products |
+| `docs/services/01-04` (generated from `services/packs.py`) | Old service packs incl. receivables | [GAP] Packs in the app still describe old services. Replacing them is a separate change (needs your OK, then re-seeding) |
+| Showcase walkthroughs and guided tour (`/demo/<old code>/`, `/demo/tour/`) | Old offer | Hidden from the public preview (`LEGACY_SHOWCASE_PUBLIC = False`) |
+| Proposal draft page (`/leads/<id>/proposal/`) | Pulls old pack wording | Rewrite text by hand until packs are replaced |
+| `docs/playbook/06_BRAND_VOICE_AND_CLAIMS.md` | "a human sends every message" framing | Still valid for FLOWBIZ's own outreach; client agents follow their approved scope instead |
+| Receivables app, models and records | Legacy, C-008 | Kept, internal only, pending professional review |

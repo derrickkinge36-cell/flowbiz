@@ -1,6 +1,7 @@
 # B2B Lead Generation and Appointment Setting
 
-Status: DRAFT
+Status: RETIRED
+LEGACY (7 Dec 2026): describes the previous offer. Replaced by the AI agents and workflows products; see docs/guide/FOUNDER_OPERATING_GUIDE.md section 12.
 
 One-page service sheet. DRAFT wording: do not hand out until Derrick approves it. Price: to be agreed.
 
