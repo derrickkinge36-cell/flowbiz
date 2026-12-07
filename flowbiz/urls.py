@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 
 from core.views import dashboard, review_queue
+from core.workspace_views import billing_report, client_workspace, knowledge_history, lead_summary, retention_queue
 from reports.views import report_download
 
 admin.site.site_header = "FLOWBIZ operating system"
@@ -11,6 +12,11 @@ admin.site.index_title = "Records and workflows"
 urlpatterns = [
     path("", dashboard, name="dashboard"),
     path("review/", review_queue, name="review_queue"),
+    path("clients/<uuid:pk>/", client_workspace, name="client_workspace"),
+    path("leads/<uuid:pk>/summary/", lead_summary, name="lead_summary"),
+    path("knowledge/<slug:key>/", knowledge_history, name="knowledge_history"),
+    path("retention/", retention_queue, name="retention_queue"),
+    path("billing/", billing_report, name="billing_report"),
     path("reports/<uuid:pk>/download/", report_download, name="report_download"),
     path("admin/", admin.site.urls),
 ]

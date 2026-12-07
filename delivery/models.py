@@ -166,6 +166,8 @@ class Task(BaseRecord):
 
     def _guard(self, actor, to_state):
         S = self.State
+        if to_state in (S.IN_PROGRESS, S.APPROVED, S.EXECUTED) and self.project.client.is_paused:
+            raise TransitionError("Client is paused (incident or client instruction). Resolve it first.")
         if to_state == S.IN_PROGRESS and not self.project.client.can_process_data:
             raise TransitionError("Client onboarding has not reached 'data and access approved'. Work cannot start.")
         if to_state == S.APPROVED:

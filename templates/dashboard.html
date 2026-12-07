@@ -1,20 +1,27 @@
 {% extends "admin/base_site.html" %}
-{% block title %}FLOWBIZ dashboard{% endblock %}
+{% block title %}FLOWBIZ home{% endblock %}
 {% block content %}
-<h1>Today, {{ today|date:"D j M Y" }}</h1>
-<p>Everything here is internal. Nothing is sent from this app. <a href="{% url 'review_queue' %}">Review queue</a> · <a href="{% url 'admin:index' %}">Records</a></p>
-{% load static %}
-<style>.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px}.fb-card h2{margin-top:0}</style>
+<style>.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px}.fb-card h2{margin-top:0;font-size:1.05em}.fb-warn{border-color:#ba2121}.fb-nav a{margin-right:14px}</style>
+<h1>FLOWBIZ home, {{ today|date:"D j M Y" }}</h1>
+<p class="fb-nav"><a href="{% url 'review_queue' %}">Review queue</a><a href="{% url 'retention_queue' %}">Retention</a><a href="{% url 'billing_report' %}">Billing</a><a href="{% url 'admin:index' %}">All records</a></p>
+<p>Internal workspace. Nothing is sent from this app. Counts come only from recorded data.</p>
+{% if backup_age is None or backup_age > 7 %}<p class="errornote">No database backup in the last 7 days. Run <code>python manage.py backup_db</code>.</p>{% endif %}
+{% if paused_clients %}<p class="errornote">Paused clients: {% for c in paused_clients %}<a href="{% url 'client_workspace' c.pk %}">{{ c }}</a> {% endfor %}</p>{% endif %}
 <div class="fb-grid">
-<div class="fb-card"><h2>Overdue tasks ({{ overdue_tasks|length }})</h2><ul>{% for t in overdue_tasks %}<li><a href="{% url 'admin:delivery_task_change' t.pk %}">{{ t }}</a> due {{ t.due_date|date:"j M" }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Blocked or paused ({{ blocked_tasks|length }})</h2><ul>{% for t in blocked_tasks %}<li><a href="{% url 'admin:delivery_task_change' t.pk %}">{{ t }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Approvals waiting ({{ pending_approvals|length }})</h2><ul>{% for a in pending_approvals %}<li><a href="{% url 'admin:core_approvalrequest_change' a.pk %}">{{ a }}</a> expires {{ a.expires_at|date:"j M H:i" }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Lead actions due in 2 days ({{ leads_due|length }})</h2><ul>{% for l in leads_due %}<li><a href="{% url 'admin:crm_lead_change' l.pk %}">{{ l }}</a>: {{ l.next_action }} ({{ l.next_action_due|date:"j M" }})</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Pipeline ageing, 14+ days ({{ stale_leads|length }})</h2><ul>{% for l in stale_leads %}<li>{{ l }}: {{ l.days_in_stage }} days</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Clients still onboarding ({{ clients_not_ready|length }})</h2><ul>{% for c in clients_not_ready %}<li><a href="{% url 'admin:clients_client_change' c.pk %}">{{ c }}</a>: {{ c.get_onboarding_state_display }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Open exceptions ({{ open_exceptions|length }})</h2><ul>{% for e in open_exceptions %}<li>{{ e }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Retention dates within 30 days ({{ retention_due|length }})</h2><ul>{% for d in retention_due %}<li>{{ d }}: {{ d.retain_until|date:"j M Y" }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>Overdue FLOWBIZ invoices ({{ overdue_billing|length }})</h2><ul>{% for b in overdue_billing %}<li>{{ b }}: {{ b.days_overdue }} days</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
-<div class="fb-card"><h2>SOPs due for review ({{ sops_due_review|length }})</h2><ul>{% for k in sops_due_review %}<li>{{ k }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Pipeline by stage</h2><ul>{% for v, l, n in stages %}<li><a href="{% url 'admin:crm_lead_changelist' %}?stage__exact={{ v }}">{{ l }}: {{ n }}</a></li>{% empty %}<li>No open leads</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Lead actions due in 2 days ({{ leads_due|length }})</h2><ul>{% for l in leads_due %}<li><a href="{% url 'lead_summary' l.pk %}">{{ l.organisation }}</a>: {{ l.next_action }} ({{ l.next_action_due|date:"j M" }})</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Pipeline ageing, 14+ days ({{ stale_leads|length }})</h2><ul>{% for l in stale_leads %}<li><a href="{% url 'lead_summary' l.pk %}">{{ l }}</a>: {{ l.days_in_stage }} days</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Approvals waiting ({{ pending_approvals|length }})</h2><ul>{% for a in pending_approvals %}<li><a href="{% url 'admin:core_approvalrequest_change' a.pk %}">{{ a }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'admin:delivery_task_changelist' %}">Overdue tasks</a> ({{ overdue_tasks|length }})</h2><ul>{% for t in overdue_tasks %}<li><a href="{% url 'admin:delivery_task_change' t.pk %}">{{ t }}</a> due {{ t.due_date|date:"j M" }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'admin:delivery_task_changelist' %}?state__exact=inputs_incomplete">Blocked inputs / paused</a> ({{ blocked_tasks|length }})</h2><ul>{% for t in blocked_tasks %}<li><a href="{% url 'admin:delivery_task_change' t.pk %}">{{ t }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Clients and onboarding ({{ clients_not_ready|length }} not ready)</h2><ul>{% for c in clients_not_ready %}<li><a href="{% url 'client_workspace' c.pk %}">{{ c }}</a>: {{ c.get_onboarding_state_display }}</li>{% empty %}<li>All ready</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Client reports due (none in 7 days)</h2><ul>{% for c in reports_due %}<li><a href="{% url 'client_workspace' c.pk %}">{{ c }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'admin:delivery_workexception_changelist' %}">Open exceptions</a> ({{ open_exceptions|length }})</h2><ul>{% for e in open_exceptions %}<li>{{ e }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card {% if incidents %}fb-warn{% endif %}"><h2><a href="{% url 'admin:governance_incident_changelist' %}">Open incidents</a> ({{ incidents|length }})</h2><ul>{% for i in incidents %}<li><a href="{% url 'admin:governance_incident_change' i.pk %}">{{ i }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'admin:governance_datarequest_changelist' %}">Data requests</a> ({{ data_requests|length }})</h2><ul>{% for d in data_requests %}<li><a href="{% url 'admin:governance_datarequest_change' d.pk %}">{{ d }}</a>{% if d.due_on %} due {{ d.due_on|date:"j M" }}{% endif %}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'retention_queue' %}">Retention due in 30 days</a> ({{ retention_due|length }})</h2><ul>{% for d in retention_due %}<li>{{ d }}: {{ d.retain_until|date:"j M Y" }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'billing_report' %}">Overdue FLOWBIZ invoices</a> ({{ overdue_billing|length }})</h2><ul>{% for b in overdue_billing %}<li>{{ b }}: {{ b.days_overdue }} days</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2><a href="{% url 'admin:knowledge_decision_changelist' %}">Open decisions</a> ({{ open_decisions|length }})</h2><ul>{% for d in open_decisions %}<li>{{ d }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>SOPs due for review ({{ sops_due_review|length }})</h2><ul>{% for k in sops_due_review %}<li><a href="{% url 'knowledge_history' k.key %}">{{ k }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
 </div>
 {% endblock %}

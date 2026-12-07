@@ -17,10 +17,16 @@ class DataAssetInline(admin.StackedInline):
 
 @admin.register(Client)
 class ClientAdmin(TransitionAdminMixin, AuditedModelAdmin):
-    list_display = ("organisation", "status", "onboarding_state", "human_owner", "is_synthetic")
+    list_display = ("organisation", "status", "onboarding_state", "human_owner", "workspace", "is_synthetic")
     list_filter = ("status", "onboarding_state", "is_synthetic")
     readonly_fields = ("onboarding_state", "readiness")
     inlines = [ScopeInline, DataAssetInline]
+
+    @admin.display(description="Workspace")
+    def workspace(self, obj):
+        from django.urls import reverse
+        from django.utils.html import format_html
+        return format_html('<a href="{}">Open</a>', reverse("client_workspace", args=[obj.pk]))
 
     @admin.display(description="Pilot readiness")
     def readiness(self, obj):
@@ -51,5 +57,5 @@ class DataAssetAdmin(AuditedModelAdmin):
 
 @admin.register(BillingItem)
 class BillingItemAdmin(AuditedModelAdmin):
-    list_display = ("client", "invoice_reference", "description", "currency", "amount", "due_on", "status", "days_overdue")
-    list_filter = ("status",)
+    list_display = ("client", "kind", "invoice_reference", "description", "currency", "amount", "due_on", "status", "payment_status_source", "days_overdue")
+    list_filter = ("kind", "status")

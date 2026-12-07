@@ -68,6 +68,9 @@ Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ f
 | Weekly report draft | `python manage.py weekly_report --out report.md` or `--client "<organisation name>"` |
 | Export to CSV | Any list > tick rows > "Export selected to CSV (formula-safe)" |
 | Everything waiting on you | http://127.0.0.1:8000/review/ |
+| Client workspace | Home > a client, or Admin > Clients > "Open" |
+| Incidents and data requests | Admin > Governance. Wrong-recipient, misdelivery, loss/theft, unauthorised access and client-instruction incidents pause the client automatically |
+| Retention and billing | http://127.0.0.1:8000/retention/ and http://127.0.0.1:8000/billing/ |
 | Import a CSV | Admin > Imports > "Upload CSV for preview", check rows, then "Commit VALID rows". Or `python manage.py import_csv --kind receivables --client "<name>" --file x.csv --username <you>` |
 | Receivables | Admin > Receivables: Reconcile, Draft reminder for approval, Escalate and pause, Record sent / client says paid / verified |
 | Receivables report | `python manage.py receivables_report --client "<name>" --out ageing.md` |
@@ -87,6 +90,7 @@ python manage.py backup_db            # always back up before migrating
 python manage.py migrate
 python manage.py setup_roles          # re-applies group permissions; does not touch users
 python manage.py seed_services        # adds new draft templates; never approves or overwrites
+python manage.py seed_registers       # loads decision and risk registers (missing refs only)
 python manage.py test tests           # committed test suite (uses a throwaway test database)
 ```
 

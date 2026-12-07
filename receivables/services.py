@@ -47,7 +47,7 @@ def draft_reminder(item: ReceivableItem, template: KnowledgeItem, channel: str, 
     if not actor.has_perm("receivables.draft_reminder"):
         raise TransitionError("Missing permission to draft reminders.")
     if not item.client.can_process_data:
-        raise TransitionError("Client onboarding has not reached 'data and access approved'.")
+        raise TransitionError("Client is paused or onboarding has not reached 'data and access approved'.")
     if item.status != ReceivableItem.Status.RECONCILED:
         raise TransitionError("Only reconciled items without exceptions can get a reminder draft.")
     if item.has_blocking_flags or item.escalation:

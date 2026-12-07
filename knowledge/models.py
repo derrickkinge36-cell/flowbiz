@@ -14,6 +14,7 @@ class KnowledgeItem(BaseRecord):
 
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
+        REVIEWED = "reviewed", "Reviewed (not yet approved)"
         APPROVED = "approved", "Approved for live use"
         RETIRED = "retired", "Retired"
 
@@ -30,6 +31,8 @@ class KnowledgeItem(BaseRecord):
     review_date = models.DateField(null=True, blank=True)
     body = models.TextField()
     change_note = models.TextField(blank=True)
+    sources = models.TextField(blank=True, help_text="Where the content comes from (policies, client docs, interviews).")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     drafted_by_agent = models.BooleanField(default=False, help_text="Agent edits stay drafts until a human approves.")
 
     class Meta:

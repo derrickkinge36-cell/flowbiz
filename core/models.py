@@ -203,6 +203,8 @@ class ApprovalRequest(BaseRecord):
     def record_human_execution(self, user, note=""):
         """Derrick (or an authorised human) records that THEY sent it manually."""
         self._require(user, "core.record_execution")
+        if self.client_id and self.client.is_paused:
+            raise ValidationError("Client is paused. No external action may be recorded until the pause is lifted.")
         if not self.is_valid_for_execution():
             raise ValidationError("Not executable: approval missing, expired, revoked or content changed.")
         old = self.status

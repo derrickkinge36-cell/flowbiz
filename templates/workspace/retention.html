@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Retention queue</h1>
+<p>Nothing is deleted automatically. To act on an item, open a <a href="{% url 'admin:governance_datarequest_add' %}">data request</a> (kind: retention or deletion), check authority, scope it, approve it, do the deletion yourself, then record it.</p>
+<h2>Past retention date ({{ overdue|length }})</h2><ul>{% for a in overdue %}<li>{{ a }}: {{ a.retain_until }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Due in 30 days ({{ soon|length }})</h2><ul>{% for a in soon %}<li>{{ a }}: {{ a.retain_until }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>No retention date set ({{ no_date|length }})</h2><ul>{% for a in no_date %}<li><a href="{% url 'admin:clients_dataasset_change' a.pk %}">{{ a }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul>
+{% endblock %}

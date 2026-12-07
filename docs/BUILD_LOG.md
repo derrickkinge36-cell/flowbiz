@@ -122,5 +122,22 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 
 **Windows (Derrick's PC):** pending, see next entry.
 
+## Plan Phase 2: Complete the internal operating system (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:**
+- Founder home (`/`): pipeline by stage (links to filtered lists), lead actions due, ageing, approvals, overdue and blocked tasks, onboarding, client reports due, exceptions, incidents, data requests, retention, overdue FLOWBIZ invoices, open decisions, SOP reviews, backup-age warning, paused-client banner.
+- Client workspace (`/clients/<id>/`): readiness, scope, channels/approvers, data inventory, baseline/metrics, projects/tasks, exceptions/incidents/requests, approvals, receivables, reports, billing, client knowledge. Every query scoped to the one client; views are logged.
+- Printable discovery summary (`/leads/<id>/summary/`) without contact details. Lead gains current workaround, frequency, objections.
+- Billing admin: quote vs invoice, quote statuses, payment-status source/date, verifier, follow-up task; "verified paid" needs verifier and source; billing report (`/billing/`). No payments, ledger or tax logic.
+- SOP governance: new "reviewed" status (not approval), sources, reviewed-by; version/change history page (`/knowledge/<key>/`).
+- New `governance` app: Incident (received -> contained -> assessed -> decision -> action -> closed; misdelivery, wrong recipient, loss/theft, unauthorised access and client instruction auto-pause the client), DataRequest (received -> authority checked -> scoped -> approved -> action recorded -> closed, or refused; human-only; deletion is recorded, never performed by the app), Risk register model. Retention queue (`/retention/`) with no auto-delete.
+- Paused clients block task start/approval/execution, imports, reminder drafts and recording any external action.
+- `seed_registers` loads decision and risk registers from docs (missing refs only).
+
+**Migrations (all additive):** crm 0002 (3 lead fields), knowledge 0002 (sources, reviewed_by, status choices), clients 0002 (billing fields), governance 0001.
+
+**Linux:** `python manage.py test tests` -> **49 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

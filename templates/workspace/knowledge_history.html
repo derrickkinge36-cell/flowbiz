@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Knowledge: {{ key }}</h1>
+<p><a href="{% url 'admin:knowledge_knowledgeitem_changelist' %}?q={{ key }}">Manage versions</a> · Approved versions are frozen. Changes create a new draft.</p>
+<table><tr><th>Version</th><th>Status</th><th>Scope</th><th>Owner</th><th>Reviewed by</th><th>Effective</th><th>Review</th><th>Change note</th><th>Sources</th></tr>
+{% for v in versions %}<tr><td><a href="{% url 'admin:knowledge_knowledgeitem_change' v.pk %}">v{{ v.version }}</a>{% if v.drafted_by_agent %} (agent draft){% endif %}</td><td>{{ v.get_status_display }}</td><td>{{ v.client|default:"Global" }}</td><td>{{ v.owner|default:"" }}</td><td>{{ v.reviewed_by|default:"" }}</td><td>{{ v.effective_date|default:"" }}</td><td>{{ v.review_date|default:"" }}</td><td>{{ v.change_note }}</td><td>{{ v.sources }}</td></tr>{% endfor %}</table>
+<h2>Change history</h2><ul>{% for e in events %}<li>{{ e.at|date:"j M Y H:i" }} {{ e.actor|default:"system" }}: {{ e.action }} {{ e.reason }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+{% endblock %}

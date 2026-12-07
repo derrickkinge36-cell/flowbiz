@@ -12,8 +12,8 @@ def approve_knowledge(item: KnowledgeItem, actor, note=""):
     """Approve one version for live use and retire the previous approved version of the same key."""
     if not actor.has_perm("knowledge.approve_knowledge"):
         raise PermissionDenied("Only an approver can approve SOPs and templates.")
-    if item.status != KnowledgeItem.Status.DRAFT:
-        raise ValidationError("Only drafts can be approved.")
+    if item.status not in (KnowledgeItem.Status.DRAFT, KnowledgeItem.Status.REVIEWED):
+        raise ValidationError("Only drafts or reviewed items can be approved.")
     item.owner = item.owner or actor
     item.full_clean()
     retired = KnowledgeItem.objects.filter(key=item.key, client=item.client, status=KnowledgeItem.Status.APPROVED).exclude(pk=item.pk)
@@ -38,3 +38,14 @@ def new_draft_version(item: KnowledgeItem, actor, body=None, change_note=""):
                                          created_by=actor)
     audit(actor, "knowledge_new_draft", draft, from_version=item.version)
     return draft
+
+
+def mark_reviewed(item: KnowledgeItem, actor, note=""):
+    """Anyone with change permission can mark a draft reviewed. It is still not approved."""
+    if item.status != KnowledgeItem.Status.DRAFT:
+        raise ValidationError("Only drafts can be marked reviewed.")
+    item.status = KnowledgeItem.Status.REVIEWED
+    item.reviewed_by = actor
+    item.save(update_fields=["status", "reviewed_by", "updated_at"])
+    audit(actor, "knowledge_reviewed", item, from_state="draft", to_state="reviewed", reason=note)
+    return item

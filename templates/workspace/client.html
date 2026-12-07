@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% block title %}{{ client }}: workspace{% endblock %}
+{% block content %}
+<style>.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px}.fb-card h2{margin-top:0;font-size:1.05em}</style>
+<h1>{{ client }}</h1>
+<p>{{ client.get_status_display }} · onboarding: {{ client.get_onboarding_state_display }} · owner: {{ client.human_owner|default:"not set" }} · timezone {{ client.timezone_name }}
+ · <a href="{% url 'admin:clients_client_change' client.pk %}">Edit record</a> · <a href="{% url 'dashboard' %}">Home</a></p>
+{% if client.is_synthetic %}<p class="help">SYNTHETIC client. Fictional data.</p>{% endif %}
+{% if client.is_paused %}<p class="errornote">Client is PAUSED. No work can start and no external action can be recorded.</p>{% endif %}
+<div class="fb-grid">
+<div class="fb-card"><h2>Pilot readiness</h2>{% for name, ok, detail in readiness %}<div>{% if ok %}✔{% else %}✘{% endif %} {{ name }} <small>{{ detail }}</small></div>{% endfor %}</div>
+<div class="fb-card"><h2>Scope</h2><ul>{% for s in scopes %}<li>{{ s.service }} v{{ s.version }}: {{ s.get_status_display }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<p><strong>Approved channels:</strong> {{ client.approved_channels|default:"not recorded" }}<br><strong>Named approvers:</strong> {{ client.named_approvers|default:"not recorded" }}<br><strong>Agreement reference:</strong> {{ client.agreement_reference|default:"not recorded" }}</p></div>
+<div class="fb-card"><h2>Data inventory</h2><ul>{% for a in assets %}<li>{{ a.name }}: {{ a.get_classification_display }}, {{ a.get_authority_status_display }}, retain until {{ a.retain_until|default:"NOT SET" }}{% if a.deletion_status %} ({{ a.get_deletion_status_display }}){% endif %}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Baseline and metrics</h2><p>{{ client.baseline|default:"No baseline recorded" }}</p><ul>{% for m in metrics %}<li>{{ m.name }}: {{ m.definition|truncatechars:90 }}</li>{% endfor %}</ul><ul>{% for o in observations %}<li>{{ o.metric.name }} {{ o.period_end }}: {% if o.value_kind == "not_measured" %}NOT MEASURED{% else %}{{ o.value }} ({{ o.get_value_kind_display }}){% endif %}</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Projects and open tasks</h2><ul>{% for p in projects %}<li>{{ p.name }} ({{ p.service }}, template {{ p.template|default:"none" }})</li>{% empty %}<li>No projects</li>{% endfor %}</ul><ul>{% for t in tasks %}<li><a href="{% url 'admin:delivery_task_change' t.pk %}">{{ t.title }}</a>: {{ t.get_state_display }}{% if t.is_overdue %} <strong>OVERDUE</strong>{% endif %}</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Exceptions, incidents, data requests</h2><ul>{% for e in exceptions %}<li>Exception: {{ e }}</li>{% endfor %}{% for i in incidents %}<li>Incident: <a href="{% url 'admin:governance_incident_change' i.pk %}">{{ i }}</a></li>{% endfor %}{% for d in data_requests %}<li>Request: <a href="{% url 'admin:governance_datarequest_change' d.pk %}">{{ d }}</a></li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Approvals</h2><ul>{% for a in approvals %}<li><a href="{% url 'admin:core_approvalrequest_change' a.pk %}">{{ a }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Receivables (by status)</h2><ul>{% for r in receivables %}<li>{{ r.status }}: {{ r.n }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Reports</h2><ul>{% for r in reports %}<li><a href="{% url 'report_download' r.pk %}">{{ r }}</a> ({{ r.get_status_display }})</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Billing (human-entered, unverified unless marked)</h2><ul>{% for b in billing %}<li>{{ b.get_kind_display }} {{ b.invoice_reference }} {{ b.currency }} {{ b.amount }}: {{ b.get_status_display }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Client knowledge and runbooks</h2><ul>{% for k in knowledge %}<li><a href="{% url 'knowledge_history' k.key %}">{{ k }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul>
+<p><strong>Escalation rules:</strong> {{ client.escalation_rules|default:"not recorded" }}<br><strong>Do-not-contact:</strong> {{ client.do_not_contact_notes|default:"none recorded" }}<br><strong>Access checklist:</strong> {{ client.access_checklist|default:"not recorded" }}</p></div>
+</div>
+{% endblock %}

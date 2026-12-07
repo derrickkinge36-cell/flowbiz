@@ -16,7 +16,24 @@ def dashboard(request):
     today = timezone.localdate()
     open_tasks = Task.objects.exclude(state__in=["closed", "reported", "executed_by_human"]).select_related("project__client__organisation")
     active_leads = Lead.objects.exclude(stage__in=["won", "lost", "rejected"]).select_related("organisation")
+    from collections import Counter
+    from governance.models import DataRequest, Incident
+    from knowledge.models import Decision
+    from reports.models import Report
+    from .workspace_views import backup_age_days
+    stage_counts = Counter(active_leads.values_list("stage", flat=True))
+    stages = [(v, l, stage_counts.get(v, 0)) for v, l in Lead.Stage.choices if stage_counts.get(v)]
+    week_ago = timezone.localdate() - timedelta(days=7)
+    reports_due = [c for c in Client.objects.exclude(status__in=["former"]).select_related("organisation")
+                   if not Report.objects.filter(client=c, period_end__gte=week_ago).exists()]
     ctx = {
+        "stages": stages,
+        "reports_due": reports_due,
+        "incidents": Incident.objects.exclude(state="closed"),
+        "data_requests": DataRequest.objects.exclude(state="closed"),
+        "open_decisions": Decision.objects.filter(status__in=["open", "proposed"]),
+        "backup_age": backup_age_days(),
+        "paused_clients": Client.objects.filter(status="paused").select_related("organisation"),
         "today": today,
         "overdue_tasks": [t for t in open_tasks if t.is_overdue],
         "blocked_tasks": open_tasks.filter(state__in=["inputs_incomplete", "exception", "paused"]),

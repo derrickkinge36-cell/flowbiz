@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Discovery summary: {{ lead.organisation }}{% endblock %}
+{% block content %}
+<style>@media print{#header,.breadcrumbs,#footer,.noprint{display:none}}dt{font-weight:bold;margin-top:8px}</style>
+<h1>Discovery summary: {{ lead.organisation }}</h1>
+<p>Printed {{ now|date:"j M Y H:i" }} EAT. Internal. {% if lead.is_synthetic %}SYNTHETIC record.{% endif %} <a class="noprint" href="javascript:window.print()">Print</a> · <a class="noprint" href="{% url 'admin:crm_lead_change' lead.pk %}">Edit</a></p>
+<dl>
+<dt>Stage</dt><dd>{{ lead.get_stage_display }} ({{ lead.days_in_stage }} days)</dd>
+<dt>Service of interest</dt><dd>{{ lead.service|default:"not set" }}</dd>
+<dt>Source / confidence</dt><dd>{{ lead.source|default:"not recorded" }} / {{ lead.get_confidence_display }}</dd>
+<dt>Pain</dt><dd>{{ lead.pain|default:"not recorded"|linebreaksbr }}</dd>
+<dt>Current workaround</dt><dd>{{ lead.current_workaround|default:"not recorded" }}</dd>
+<dt>Urgency / frequency</dt><dd>{{ lead.urgency|default:"?" }} / {{ lead.frequency|default:"?" }}</dd>
+<dt>Buyer</dt><dd>{{ lead.buyer|default:"not recorded" }}</dd>
+<dt>Budget signal</dt><dd>{{ lead.budget_signal|default:"not recorded" }}</dd>
+<dt>Alternatives</dt><dd>{{ lead.alternatives|default:"not recorded" }}</dd>
+<dt>Objections</dt><dd>{{ lead.objections|default:"not recorded" }}</dd>
+<dt>Willingness-to-pay evidence</dt><dd>{{ lead.willingness_to_pay_evidence|default:"none recorded" }}</dd>
+<dt>Next action</dt><dd>{{ lead.next_action|default:"none" }} {% if lead.next_action_due %}(due {{ lead.next_action_due|date:"j M" }}){% endif %}</dd>
+</dl>
+<h2>Evidence</h2><ul>{% for e in evidence %}<li>[{{ e.get_kind_display }}, {{ e.get_confidence_display }}] {{ e.statement }} <small>{{ e.source|default:"" }} {{ e.observed_on }}</small></li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Interviews</h2><ul>{% for i in interviews %}<li>{{ i.held_on }} ({{ i.get_interviewee_type_display }}): {{ i.pain|truncatechars:120 }}</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h2>Pipeline history</h2><ul>{% for e in events %}<li>{{ e.created_at|date:"j M H:i" }}: {{ e.from_stage }} → {{ e.to_stage }} ({{ e.reason }})</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<p><small>Contact details are not printed here. Contacting this lead requires contact approval and a human send.</small></p>
+{% endblock %}

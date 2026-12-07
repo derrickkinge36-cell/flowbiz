@@ -71,9 +71,13 @@ class Client(BaseRecord):
         return self.ORDER.index(self.onboarding_state) >= self.ORDER.index(state)
 
     @property
+    def is_paused(self):
+        return self.status == self.Status.PAUSED
+
+    @property
     def can_process_data(self):
         """No processing of client/personal data before scope, purpose and access are approved."""
-        return self.gate_reached(self.Onboarding.DATA_ACCESS_APPROVED)
+        return self.gate_reached(self.Onboarding.DATA_ACCESS_APPROVED) and not self.is_paused
 
     def _guard(self, actor, to_state):
         O = self.Onboarding
@@ -153,7 +157,15 @@ class DataAsset(BaseRecord):
 class BillingItem(BaseRecord):
     """FLOWBIZ's own billing admin from human-entered data. Not a ledger; no transactions."""
 
+    class Kind(models.TextChoices):
+        QUOTE = "quote", "Quote / proposal"
+        INVOICE = "invoice", "Invoice"
+
     class Status(models.TextChoices):
+        QUOTE_DRAFT = "quote_draft", "Quote draft (not sent)"
+        QUOTE_SENT = "quote_sent", "Quote sent by Derrick"
+        QUOTE_ACCEPTED = "quote_accepted", "Quote accepted by client"
+        QUOTE_DECLINED = "quote_declined", "Quote declined"
         DRAFT = "draft", "Draft (not issued)"
         ISSUED = "issued", "Issued by Derrick"
         CLIENT_SAYS_PAID = "client_says_paid", "Client says paid, needs verification"
@@ -162,6 +174,7 @@ class BillingItem(BaseRecord):
         CANCELLED = "cancelled", "Cancelled"
 
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="billing_items")
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.INVOICE)
     description = models.CharField(max_length=255)
     invoice_reference = models.CharField(max_length=60, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
@@ -169,11 +182,18 @@ class BillingItem(BaseRecord):
     issued_on = models.DateField(null=True, blank=True)
     due_on = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
-    notes = models.TextField(blank=True)
+    payment_status_source = models.CharField(max_length=255, blank=True, help_text="Where the payment status came from (e.g. client email 3 Dec, M-Pesa statement seen by Derrick).")
+    payment_status_on = models.DateField(null=True, blank=True)
+    verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                                    help_text="Set only when Derrick has confirmed payment himself.")
+    follow_up_task = models.ForeignKey("delivery.Task", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    notes = models.TextField(blank=True, help_text="Human-entered. Not accounting or tax advice.")
 
     def clean(self):
         if self.amount is not None and self.amount < 0:
             raise ValidationError("Amount cannot be negative.")
+        if self.status == self.Status.VERIFIED_PAID and not (self.verified_by_id and self.payment_status_source):
+            raise ValidationError("Verified payment needs who verified it and the source.")
 
     @property
     def days_overdue(self):

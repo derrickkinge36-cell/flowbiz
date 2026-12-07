@@ -58,8 +58,14 @@ class LeadAdmin(TransitionAdminMixin, AuditedModelAdmin):
     list_display = ("organisation", "service", "stage", "days_in_stage", "next_action", "next_action_due", "confidence", "is_synthetic")
     list_filter = ("stage", "service", "confidence", "is_synthetic")
     search_fields = ("organisation__name", "next_action")
-    readonly_fields = ("stage", "stage_changed_at")
+    readonly_fields = ("stage", "stage_changed_at", "summary_link")
     inlines = [PipelineEventInline]
+
+    @admin.display(description="Discovery summary")
+    def summary_link(self, obj):
+        from django.urls import reverse
+        from django.utils.html import format_html
+        return format_html('<a href="{}">Printable summary</a>', reverse("lead_summary", args=[obj.pk])) if obj.pk else "-"
     transition_label = "Move pipeline stage (reason required)"
     state_choices = Lead.Stage.choices
 
