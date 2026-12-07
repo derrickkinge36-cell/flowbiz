@@ -43,6 +43,19 @@ def faq(request):
     return render(request, "website/faq.html", _ctx("faq", faq=C.FAQ))
 
 
+def demo_home(request):
+    return render(request, "website/demo.html", _ctx("demo", services=C.public_services()))
+
+
+def demo_scene(request, code):
+    """New product scenes (static fictional data). Legacy service walkthroughs only if explicitly re-enabled."""
+    from .demo_scenes import FICTION, SCENES
+    if C.service_is_public(code) and code in SCENES:
+        return render(request, "website/demo_scene.html", _ctx("demo", svc=C.get_service(code), scene=SCENES[code], fiction=FICTION))
+    from services.showcase_views import showcase_service
+    return showcase_service(request, code)
+
+
 def contact(request):
     # GET only (the public-mode middleware refuses POST). There is deliberately no submit handler.
     return render(request, "website/contact.html", _ctx("contact", page_copy=C.CONTACT_PAGE, form_enabled=C.form_enabled(),
@@ -55,6 +68,7 @@ def site_content_review(request):
     contact_rows = [(k.replace("_", " ").capitalize(), v) for k, v in C.CONTACT.items() if k != "status"]
     return render(request, "workspace/site_content.html", {
         "blocks": C.all_blocks(), "approved": C.site_fully_approved(), "contact_rows": contact_rows,
-        "hidden": [s for s in C.SERVICES if not s["public"]], "blockers": C.LAUNCH_BLOCKERS,
+        "hidden": [s for s in C.SERVICES if not s["public"]], "legacy": C.LEGACY, "blockers": C.LAUNCH_BLOCKERS,
+        "legacy_showcase": C.LEGACY_SHOWCASE_PUBLIC,
         "form_enabled": C.form_enabled(),
     })

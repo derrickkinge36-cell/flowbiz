@@ -15,21 +15,20 @@
   <div class="grid two">
     <div>
       <h2>{{ P.how_title }}</h2>
-      <ol class="steps-compact">{% for st in svc.steps %}<li>{{ st }}</li>{% endfor %}</ol>
+      <ul class="ticks">{% for d in svc.does %}<li>{{ d }}</li>{% endfor %}</ul>
     </div>
     <div>
       <h2>{{ P.get_title }}</h2>
-      <ul class="ticks">{% for g in svc.you_get %}<li>{{ g }}</li>{% endfor %}</ul>
+      <ul class="ticks">{% for g in svc.agreed %}<li>{{ g }}</li>{% endfor %}</ul>
       <h2 style="margin-top:2rem">{{ P.measure_title }}</h2>
       <p class="muted">{{ P.measure_intro }}</p>
-      <ul class="ticks">{% for m in svc.measures %}<li>{{ m }}</li>{% endfor %}</ul>
+      <ul class="ticks">{% for a in svc.access %}<li>{{ a }}</li>{% endfor %}</ul>
     </div>
   </div>
 </div></section>
 <section class="band"><div class="wrap">
   <div class="grid two">
-    <div class="card"><h2 style="font-size:1.3rem">{{ P.control_title }}</h2>
-      <p class="muted">{{ P.control_text }}</p></div>
+    <div class="card"><h2 style="font-size:1.3rem">{{ P.control_title }}</h2><ul class="ticks">{% for s in svc.safeguards %}<li>{{ s }}</li>{% endfor %}</ul></div>
     <div class="card"><h2 style="font-size:1.3rem">{{ P.not_do_title }}</h2><ul class="crosses">{% for n in svc.not_do %}<li>{{ n }}</li>{% endfor %}</ul></div>
   </div>
   <p class="callout" style="margin-top:1.5rem"><strong>{{ P.not_promise_label }}</strong> {{ svc.not_promise }}</p>

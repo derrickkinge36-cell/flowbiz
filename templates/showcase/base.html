@@ -3,7 +3,6 @@
 <div class="synthetic" role="note"><div class="wrap"><p>Synthetic example, not a client result. Every business, person and figure here is fictional. Nothing is sent from this demo.</p></div></div>
 <nav class="subnav" aria-label="Demo services"><div class="wrap"><ul>
   <li><a href="/demo/">Demo home</a></li>
-  <li><a href="/demo/tour/">Guided tour</a></li>
   {% for s in nav_services %}<li><a href="/demo/{{ s.slug }}/">{{ s.name }}</a></li>{% endfor %}
 </ul></div></nav>
 {% endblock %}

@@ -10,10 +10,12 @@ from website import content as C
 
 from .base import FlowbizTestCase
 
-PUBLIC = ["/", "/services/", "/services/whatsapp-conversion/", "/services/b2b-leads/", "/services/maps-reviews/",
-          "/how-it-works/", "/about/", "/faq/", "/contact/", "/demo/", "/demo/tour/"]
-BANNED = [r"guarantee[ds]? (?!that)", r"\bproven\b", r"risk-free", r"\bcompliant\b", r"\bcertified\b", r"\d+\s?%",
-          r"KES\s?\d", r"testimonial", r"case study"]
+PRODUCTS = ["whatsapp-ai-receptionist", "b2b-lead-aggregation", "appointment-setter", "google-review-system"]
+PUBLIC = ["/", "/services/"] + [f"/services/{p}/" for p in PRODUCTS] + [
+    "/how-it-works/", "/about/", "/faq/", "/contact/", "/demo/"] + [f"/demo/{p}/" for p in PRODUCTS]
+BANNED = [r"guarantee", r"\bproven\b", r"risk-free", r"\bcompliant\b", r"\bcertified\b", r"\d+\s?%",
+          r"KES\s?\d", r"testimonial", r"case study", r"answers? anything", r"\b24/7\b", r"increase (your )?(sales|revenue)",
+          r"\bwe scrape"]
 
 
 class WebsiteTests(FlowbizTestCase):
@@ -46,20 +48,47 @@ class WebsiteTests(FlowbizTestCase):
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_no_banned_claims_in_public_copy(self):
-        for path in PUBLIC[:9]:
+        for path in PUBLIC:
             html = re.sub(r"(?s)<style.*?</style>", " ", self.client.get(path).content.decode())
             text = re.sub(r"<[^>]+>", " ", html)
             for pat in BANNED:
                 self.assertNotRegex(text, re.compile(pat, re.I), f"{path}: {pat}")
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)
-    def test_receivables_hidden_until_gate_clears(self):
-        self.assertEqual(self.client.get("/services/receivables-admin/").status_code, 404)
+    def test_legacy_offers_retired_from_public_site(self):
+        for path in ("/services/receivables-admin/", "/demo/receivables-admin/", "/services/whatsapp-conversion/",
+                     "/demo/whatsapp-conversion/", "/demo/tour/"):
+            self.assertEqual(self.client.get(path).status_code, 404, path)
         for path in PUBLIC:
-            self.assertNotIn("receivables-admin", self.client.get(path).content.decode(), path)
-        svc = C.get_service("receivables-admin")
-        self.assertFalse(svc["public"])
-        self.assertEqual(svc["status"], C.PRO)
+            body = self.client.get(path).content.decode().lower()
+            self.assertNotIn("receivable", body, path)
+        self.assertIsNone(C.get_service("receivables-admin"))
+        self.assertTrue(all(x["status"] == C.RETIRED for x in C.LEGACY))
+        self.assertFalse(C.LEGACY_SHOWCASE_PUBLIC)
+
+    @override_settings(FLOWBIZ_DEMO_MODE=True)
+    def test_four_products_and_addon_label(self):
+        r = self.client.get("/services/")
+        for p in PRODUCTS:
+            self.assertContains(r, f"/services/{p}/")
+        self.assertContains(self.client.get("/services/google-review-system/"), "Bonus add-on")
+        body = self.client.get("/how-it-works/").content.decode()
+        for step in ("Discovery", "Workflow mapping", "Approved data and access", "Prototype", "Synthetic-data testing",
+                     "Your review", "Authorised deployment", "Monitoring", "Reporting", "Ongoing improvement"):
+            self.assertIn(step, body)
+
+    @override_settings(FLOWBIZ_DEMO_MODE=True)
+    def test_demo_scenes_are_labelled_fictional_and_safe(self):
+        for p in PRODUCTS:
+            body = self.client.get(f"/demo/{p}/").content.decode()
+            self.assertIn("Synthetic example, not a client result", body, p)
+            self.assertIn("(fictional)", body, p)
+        appt = self.client.get("/demo/appointment-setter/").content.decode()
+        self.assertIn("It is not booked yet", appt)
+        self.assertIn("No calendar access authorised", appt)
+        reviews = self.client.get("/demo/google-review-system/").content.decode()
+        self.assertIn("No gating", reviews)
+        self.assertIn("escalated", reviews)
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_contact_form_switched_off_and_cannot_submit(self):
@@ -99,7 +128,8 @@ class WebsiteTests(FlowbizTestCase):
         self.client.force_login(self.founder)
         r = self.client.get("/site-content/")
         self.assertContains(r, "Website content review")
-        self.assertContains(r, "NEEDS PROFESSIONAL REVIEW")
+        self.assertContains(r, "Legacy offers")
+        self.assertContains(r, "RETIRED")
         self.assertContains(r, "Not set")
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)

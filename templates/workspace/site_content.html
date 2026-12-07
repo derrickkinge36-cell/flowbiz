@@ -19,11 +19,15 @@
 <h2>Before launch</h2>
 <ol>{% for title, text, where in blockers %}<li><strong>{{ title }}</strong>: {{ text }} <em>({{ where }})</em></li>{% endfor %}</ol>
 
+<h2>Legacy offers (retired from the public site)</h2>
+<ul>{% for s in legacy %}<li><strong>{{ s.name }}</strong> ({{ s.status }}): {{ s.note }}</li>{% endfor %}</ul>
+<p>Legacy demo walkthroughs and guided tour on the public preview: {% if legacy_showcase %}shown{% else %}hidden{% endif %}.</p>
+
 <h2>Hidden draft pages</h2>
 {% for s in hidden %}
 <div class="module" style="padding:1rem;margin-bottom:1rem">
 <h3>{{ s.name }}: {{ s.status }}</h3>
-<p>Hidden from navigation and returns "not found" on the public preview. Do not publish until Derrick and qualified Kenyan counsel approve the scope (readiness item C-008).</p>
+<p>Hidden from navigation and returns "not found" on the public preview. Not published.</p>
 <p><strong>{{ s.short }}</strong> {{ s.summary }}</p>
 <p><strong>Steps:</strong> {{ s.steps|join:" " }}</p>
 <p><strong>Not done:</strong> {{ s.not_do|join:" " }}</p>

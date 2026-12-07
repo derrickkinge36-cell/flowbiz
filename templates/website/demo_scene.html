@@ -1,0 +1,25 @@
+{% extends "showcase/base.html" %}
+{% block title %}{{ svc.name }} demo | {{ brand.name }}{% endblock %}
+{% block showcase %}{% with P=pages.demo %}
+<p><a href="/demo/">All demo scenes</a> · <a href="/services/{{ svc.slug }}/">About this product</a></p>
+<span class="eyebrow">{{ P.scene_label }}: {{ scene.business }}</span>
+<h1>{{ svc.name }}</h1>
+<p class="tag draft">{{ fiction }}</p>
+<div class="grid two" style="margin-top:1.25rem;align-items:start">
+  <section class="card" aria-labelledby="setup"><h2 id="setup" style="font-size:1.15rem;margin-top:0">Agreed setup (fictional)</h2>
+    <ul class="ticks">{% for x in scene.setup %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="card" aria-labelledby="scene">
+    <h2 id="scene" style="font-size:1.15rem;margin-top:0">What happened</h2>
+    {% if scene.chat %}<ol class="chat" aria-label="Fictional conversation">{% for who, text in scene.chat %}
+      <li class="msg {{ who }}"><span class="who">{% if who == "agent" %}Automated assistant{% else %}Customer (fictional){% endif %}</span>{{ text }}</li>{% endfor %}</ol>{% endif %}
+    {% if scene.request %}<p><strong>Request sent to every customer on the list:</strong></p><blockquote class="callout info" style="margin:0">{{ scene.request }}</blockquote>{% endif %}
+  </section>
+</div>
+{% if scene.rows %}<h2>Records (fictional)</h2>
+<div class="table-scroll"><table><thead><tr>{% for c in scene.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in scene.rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+<h2>{{ P.log_title }}</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">Rule or owner</th></tr></thead>
+<tbody>{% for a, b, c in scene.log %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="callout" style="margin-top:1.5rem"><strong>Outcome in this fictional scene.</strong> {{ scene.outcome }}</p>
+{% endwith %}{% endblock %}

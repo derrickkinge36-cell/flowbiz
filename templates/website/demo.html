@@ -1,0 +1,16 @@
+{% extends "showcase/base.html" %}
+{% block title %}Demo | {{ brand.name }}{% endblock %}
+{% block showcase %}{% with P=pages.demo %}
+<span class="eyebrow">{{ P.eyebrow }}</span>
+<h1>{{ P.title }}</h1>
+<p class="lede">{{ P.lede }}</p>
+<div class="grid" style="margin-top:1.5rem">
+{% for s in services %}
+  <article class="card service" aria-labelledby="demo-{{ s.slug }}">
+    <h2 id="demo-{{ s.slug }}" style="font-size:1.2rem;margin-top:0">{{ s.name }}{% if s.addon %} <span class="tag addon">{{ pages.service.addon_tag }}</span>{% endif %}</h2>
+    <p class="muted">{{ s.short }}</p>
+    <p><a class="btn small ghost" href="/demo/{{ s.slug }}/">Open the scene<span class="visually-hidden"> for {{ s.name }}</span></a></p>
+  </article>
+{% endfor %}
+</div>
+{% endwith %}{% endblock %}

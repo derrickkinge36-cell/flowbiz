@@ -144,6 +144,13 @@
   .subnav { background:#fff; border-bottom:1px solid var(--line); }
   .subnav ul { list-style:none; display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin:0; padding:.6rem 0; font-size:.95rem; }
 
+  /* Demo chat */
+  ol.chat { list-style:none; margin:0; padding:0; display:grid; gap:.6rem; }
+  ol.chat .msg { max-width:88%; padding:.6rem .8rem; border-radius:12px; border:1px solid var(--line); }
+  ol.chat .msg.customer { background:#fff; justify-self:start; }
+  ol.chat .msg.agent { background:var(--brand-soft); justify-self:end; }
+  ol.chat .who { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:.15rem; }
+
   /* Footer */
   footer.site { background:#0e1a22; color:#c7d3d9; padding:3rem 0 2rem; font-size:.95rem; }
   footer.site a { color:#fff; }

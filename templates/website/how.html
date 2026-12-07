@@ -9,10 +9,10 @@
 <section class="band" style="padding-top:1rem"><div class="wrap">
   <ol class="timeline">
   {% for title, text in how.steps %}
-    <li{% if forloop.counter == 5 or forloop.counter == 6 %} class="you"{% endif %}><h2 style="font-size:1.15rem;margin:0 0 .25rem">{{ title }}</h2><p>{{ text }}</p></li>
+    <li{% if forloop.counter == 3 or forloop.counter == 6 or forloop.counter == 7 %} class="you"{% endif %}><h2 style="font-size:1.15rem;margin:0 0 .25rem">{{ title }}</h2><p>{{ text }}</p></li>
   {% endfor %}
   </ol>
   <div class="callout info" style="margin-top:2rem"><strong>{{ pages.how.ai_label }}</strong> {{ how.ai_note }}</div>
-  <div class="actions"><a class="btn" href="/contact/">{{ pages.how.cta }}</a><a class="btn ghost" href="/demo/tour/">{{ pages.how.demo_cta }}</a></div>
+  <div class="actions"><a class="btn" href="/contact/">{{ pages.how.cta }}</a><a class="btn ghost" href="/demo/">{{ pages.how.demo_cta }}</a></div>
 </div></section>
 {% endblock %}

@@ -3,11 +3,14 @@ from io import StringIO
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from unittest import mock
+
 from django.test import override_settings
 
 from .base import FlowbizTestCase
 
-SERVICES = ["whatsapp-conversion", "b2b-leads", "maps-reviews"]  # receivables is hidden until its review gate clears
+SERVICES = ["whatsapp-conversion", "b2b-leads", "maps-reviews"]  # LEGACY walkthroughs; receivables always hidden (C-008)
+LEGACY_ON = mock.patch("website.content.LEGACY_SHOWCASE_PUBLIC", True)
 
 
 class ShowcaseTests(FlowbizTestCase):
@@ -21,6 +24,12 @@ class ShowcaseTests(FlowbizTestCase):
         self.client.force_login(self.founder)
         self.assertEqual(self.client.get("/demo/").status_code, 404)
 
+    @override_settings(FLOWBIZ_DEMO_MODE=True)
+    def test_legacy_walkthroughs_hidden_by_default(self):
+        for path in ["/demo/tour/", "/demo/tour/1/"] + [f"/demo/{c}/" for c in SERVICES + ["receivables-admin"]]:
+            self.assertEqual(self.client.get(path).status_code, 404, path)
+
+    @LEGACY_ON
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_pages_render_with_banner_and_no_contacts(self):
         r = self.client.get("/demo/")
@@ -38,7 +47,7 @@ class ShowcaseTests(FlowbizTestCase):
             self.assertNotIn("KES 0", body)
         self.assertEqual(self.client.get("/demo/unknown/").status_code, 404)
         self.assertEqual(self.client.get("/demo/receivables-admin/").status_code, 404)
-        self.assertNotIn("/demo/receivables-admin/", self.client.get("/demo/").content.decode())
+        self.assertNotIn("receivables-admin", self.client.get("/demo/").content.decode())
 
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_demo_mode_blocks_admin_operational_pages_and_writes(self):
@@ -62,6 +71,7 @@ class ShowcaseTests(FlowbizTestCase):
             call_command("demo_reset", stdout=StringIO())
 
 
+    @LEGACY_ON
     @override_settings(FLOWBIZ_DEMO_MODE=True)
     def test_guided_tour_all_steps(self):
         for n in range(1, 10):

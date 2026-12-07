@@ -1,0 +1,80 @@
+"""Fictional demo scenes for the public preview. Every business, person, number and outcome here is invented.
+No real records are read. Phone numbers use an obviously fake pattern and are partly masked."""
+
+FICTION = "Synthetic example, not a client result."
+
+SCENES = {
+    "whatsapp-ai-receptionist": {
+        "business": "Mfano Bakery (fictional)",
+        "setup": ["Approved knowledge: opening hours, cake menu and sizes, delivery areas, order lead time.",
+                  "May collect: name, cake type, size, date needed, delivery area.",
+                  "Must hand over: complaints, refunds, custom designs, anything not in the approved knowledge.",
+                  "Support hours (fictional deployment): agreed with the owner; outside them, it says when a person will reply."],
+        "chat": [
+            ("customer", "Hi, do you deliver to Kilimani?"),
+            ("agent", "Hello, this is Mfano Bakery's automated assistant. Yes, Kilimani is in our delivery area. Would you like to place an order?"),
+            ("customer", "Yes, a chocolate cake for Saturday, 2 kg."),
+            ("agent", "Thanks. Saturday orders need 48 hours' notice, so that works. May I have your name, please?"),
+            ("customer", "Wanjiru. Can you also put a photo of my dog on it?"),
+            ("agent", "Photo designs are custom work, so I'm passing this to our team. A person will reply during opening hours. Your order details are saved."),
+        ],
+        "log": [("Answered", "Delivery area question", "Approved knowledge: delivery areas"),
+                ("Collected", "Name, cake type, size, date", "Allowed fields"),
+                ("Handed over", "Custom design request", "Rule: custom work goes to a person"),
+                ("Task created", "Follow up Wanjiru (fictional) about custom design", "Owner: shop manager (fictional)")],
+        "outcome": "The assistant answered what it was allowed to answer, collected the agreed details, and handed the custom request to a person.",
+    },
+    "b2b-lead-aggregation": {
+        "business": "Kazi Office Supplies (fictional)",
+        "setup": ["Approved sources: website contact form, sales inbox, expo sign-up sheet (fictional).",
+                  "Fields: company, sector, town, contact role, source, date received.",
+                  "Duplicates: same company name and town are merged; both sources kept.",
+                  "Review: sales lead checks each new lead before any outreach."],
+        "columns": ["Company", "Town", "Sources", "Received", "Freshness", "Review"],
+        "rows": [
+            ["Jua Logistics (fictional)", "Nairobi", "Web form, expo sheet (merged)", "2 Dec", "Fresh", "Approved for follow-up"],
+            ["Pwani Clinics (fictional)", "Mombasa", "Sales inbox", "28 Nov", "Fresh", "Waiting for review"],
+            ["Tatu Builders (fictional)", "Nakuru", "Expo sheet", "3 Oct", "Stale (over 60 days)", "Waiting for review"],
+            ["Unknown sender", "Not given", "Sales inbox", "1 Dec", "Fresh", "Rejected: not a business enquiry"],
+        ],
+        "log": [("Imported", "3 approved sources, 5 raw entries", "Source and date kept"),
+                ("Merged", "Jua Logistics: web form + expo sheet", "Duplicate rule: same name and town"),
+                ("Flagged", "Tatu Builders older than 60 days", "Freshness rule"),
+                ("Held", "No outreach until a person approves", "Review step")],
+        "outcome": "Four leads in one list, one duplicate merged with both sources shown, and nothing contacted before review.",
+    },
+    "appointment-setter": {
+        "business": "Afya Physio (fictional)",
+        "setup": ["Channels: WhatsApp and website booking form (fictional).",
+                  "Rules: 45-minute sessions, weekdays 8:00 to 17:00, 15-minute buffer.",
+                  "Calendar access: NOT authorised in this scene, so the agent runs in draft mode.",
+                  "Hand over: cancellations within 24 hours, anything medical."],
+        "chat": [
+            ("customer", "Can I book a session on Thursday afternoon?"),
+            ("agent", "This is Afya Physio's automated assistant. I can request a Thursday afternoon slot for you. What name should I use, and is 14:00 or 15:30 better?"),
+            ("customer", "Otieno. 15:30 please."),
+            ("agent", "Thanks, Otieno. I've sent your request for Thursday at 15:30 to our team. It is not booked yet. You'll get a confirmation once a person has checked the diary."),
+        ],
+        "log": [("Captured", "Thursday 15:30, Otieno (fictional)", "Allowed fields"),
+                ("Not booked", "No calendar access authorised", "Rule: never say booked without confirmation"),
+                ("Task created", "Confirm Thursday 15:30 for Otieno", "Owner: front desk (fictional)")],
+        "outcome": "Without calendar access the agent prepared a draft appointment for a person and told the customer it was not booked yet.",
+    },
+    "google-review-system": {
+        "business": "Mfano Bakery (fictional)",
+        "setup": ["List: every customer who collected an order this week and agreed to be contacted (fictional).",
+                  "Request: the same neutral message to everyone. No screening by satisfaction. No incentives.",
+                  "Monitoring: owner shares new reviews (no API access approved in this scene).",
+                  "Replies: drafted for the owner to approve and post."],
+        "request": "Thank you for ordering from Mfano Bakery. If you'd like to, you can leave an honest review of your experience on our Google listing. Reply STOP to opt out of messages.",
+        "columns": ["Review (fictional)", "Theme", "Draft reply", "Status"],
+        "rows": [
+            ["5 stars: 'Lovely cake, on time.'", "Quality, timing", "Thank you for the kind words. We're glad it arrived on time.", "Waiting for owner"],
+            ["2 stars: 'Icing melted on delivery.'", "Delivery", "We're sorry about the icing. Please message us so we can put it right.", "Waiting for owner (escalated)"],
+        ],
+        "log": [("Sent", "Same request to all 12 customers on the list", "No gating"),
+                ("Monitored", "2 new reviews shared by owner", "Manual monitoring"),
+                ("Drafted", "2 reply drafts", "Owner approves and posts")],
+        "outcome": "Every customer got the same request, the negative review was escalated rather than hidden, and the owner posts every reply.",
+    },
+}

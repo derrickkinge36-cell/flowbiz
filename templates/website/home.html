@@ -11,23 +11,22 @@
     </div>
   </div>
   <div class="flow" aria-label="How a message moves">
-    <ol>{% for t, d in home.flow %}<li{% if forloop.counter == 2 %} class="you"{% endif %}><strong>{{ t }}</strong><small>{{ d }}</small></li>{% endfor %}</ol>
+    <ol>{% for t, d in home.flow %}<li{% if forloop.counter == 1 or forloop.counter == 3 %} class="you"{% endif %}><strong>{{ t }}</strong><small>{{ d }}</small></li>{% endfor %}</ol>
   </div>
 </div></section>
 
 <section class="band alt" aria-labelledby="services-title"><div class="wrap">
   <div class="section-head">
-    <span class="eyebrow">{{ home.services_eyebrow }}</span>
-    <h2 id="services-title">{{ home.services_title }}</h2>
-    <p class="muted">{{ home.services_intro }}</p>
+    <span class="eyebrow">{{ home.products_eyebrow }}</span>
+    <h2 id="services-title">{{ home.products_title }}</h2>
+    <p class="muted">{{ home.products_intro }}</p>
   </div>
   <div class="grid">
   {% for s in services %}
     <article class="card service" aria-labelledby="svc-{{ s.slug }}">
       <div class="icon" aria-hidden="true">{{ forloop.counter }}</div>
       <h3 id="svc-{{ s.slug }}">{{ s.name }}{% if s.addon %} <span class="tag addon">{{ pages.service.addon_tag }}</span>{% endif %}</h3>
-      <p><strong>{{ s.short }}</strong></p>
-      <p class="muted">{{ s.summary }}</p>
+      <p class="muted">{{ s.short }}</p>
       <p><a href="/services/{{ s.slug }}/">{{ pages.services.more_label }}<span class="visually-hidden"> about {{ s.name }}</span></a></p>
     </article>
   {% endfor %}
@@ -36,7 +35,7 @@
 
 <section class="band" aria-labelledby="promise-title"><div class="wrap">
   <div class="section-head">
-    <span class="eyebrow">{{ home.approach_eyebrow }}</span>
+    <span class="eyebrow">{{ home.promises_eyebrow }}</span>
     <h2 id="promise-title">{{ home.promises_title }}</h2>
   </div>
   <div class="grid">
@@ -53,7 +52,7 @@
     <h2 id="steps-title">{{ home.steps_title }}</h2>
   </div>
   <ol class="timeline">
-  {% for title, text in steps|slice:":4" %}
+  {% for title, text in steps|slice:":5" %}
     <li><h3>{{ title }}</h3><p>{{ text }}</p></li>
   {% endfor %}
   </ol>
@@ -64,8 +63,7 @@
   <span class="eyebrow">{{ home.demo_eyebrow }}</span>
   <h2 id="demo-title">{{ home.demo_title }}</h2>
   <p class="lede">{{ home.demo_text }}</p>
-  <div class="actions"><a class="btn" style="background:var(--accent);border-color:var(--accent);color:#13212b" href="/demo/tour/">{{ home.demo_cta }}</a>
-  <a class="btn ghost" style="color:#fff;border-color:#fff" href="/demo/">{{ home.demo_secondary }}</a></div>
+  <div class="actions"><a class="btn" style="background:var(--accent);border-color:var(--accent);color:#13212b" href="/demo/">{{ home.demo_cta }}</a></div>
 </div></section>
 
 <section class="band" aria-labelledby="cta-title"><div class="wrap" style="text-align:center">

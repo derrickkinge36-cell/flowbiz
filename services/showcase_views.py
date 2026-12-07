@@ -22,10 +22,17 @@ def _mask(text):
     return EMAIL.sub("[contact hidden]", text or "")
 
 
+def _legacy_public():
+    from website import content
+    return content.LEGACY_SHOWCASE_PUBLIC
+
+
 def _visible_codes():
-    # A service hidden from the public site (receivables, until its professional-review gate clears) is hidden here too.
-    from website.content import service_is_public
-    return [c for c in ORDER if service_is_public(c)]
+    # LEGACY walkthroughs of the previous offer. Hidden unless website.content.LEGACY_SHOWCASE_PUBLIC is True;
+    # receivables stays hidden even then (C-008).
+    if not _legacy_public():
+        return []
+    return [c for c in ORDER if c != "receivables-admin"]
 
 
 def _services():
@@ -88,8 +95,8 @@ TOUR = ["Intake and discovery", "Scope and pilot brief", "Onboarding gates", "Ba
 
 
 def showcase_tour(request, step=1):
-    """Guided tour from intake to report using the fictional WhatsApp demo client."""
-    if not 1 <= step <= len(TOUR):
+    """LEGACY guided tour (previous human-sent offer) using the fictional WhatsApp demo client."""
+    if not _legacy_public() or not 1 <= step <= len(TOUR):
         raise Http404
     from .models import PilotBrief
     service = Service.objects.filter(code="whatsapp-conversion").first()
