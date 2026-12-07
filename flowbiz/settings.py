@@ -21,9 +21,14 @@ def _load_env_file(path: Path) -> None:
 _load_env_file(BASE_DIR / ".env")
 
 DEBUG = os.environ.get("FLOWBIZ_DEBUG", "false").lower() == "true"
+# Prospect showcase: read-only, synthetic-only, on its own database file. Never the operational DB.
+FLOWBIZ_DEMO_MODE = os.environ.get("FLOWBIZ_DEMO_MODE", "false").lower() == "true"
 SECRET_KEY = os.environ.get("FLOWBIZ_SECRET_KEY", "")
 if not SECRET_KEY:
-    if DEBUG:
+    if FLOWBIZ_DEMO_MODE:
+        import secrets as _secrets
+        SECRET_KEY = _secrets.token_urlsafe(50)  # throwaway: the showcase has no logins or sessions
+    elif DEBUG:
         SECRET_KEY = "dev-only-insecure-key-do-not-use-with-real-data"
     else:
         raise RuntimeError(
@@ -55,6 +60,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.DemoModeMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -85,10 +91,21 @@ WSGI_APPLICATION = "flowbiz.wsgi.application"
 DATA_DIR = Path(os.environ.get("FLOWBIZ_DATA_DIR", BASE_DIR / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+OPERATIONAL_DB_PATH = DATA_DIR / "flowbiz.sqlite3"
+DEMO_DB_SUFFIX = "-demo.sqlite3"
+if FLOWBIZ_DEMO_MODE:
+    DEMO_DATA_DIR = Path(os.environ.get("FLOWBIZ_DEMO_DATA_DIR", BASE_DIR / "demo_data"))
+    DEMO_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    _db_path = DEMO_DATA_DIR / f"flowbiz{DEMO_DB_SUFFIX}"
+    if _db_path.resolve() == OPERATIONAL_DB_PATH.resolve() or not _db_path.name.endswith(DEMO_DB_SUFFIX):
+        raise RuntimeError("Demo mode refuses to use the operational database.")
+else:
+    _db_path = OPERATIONAL_DB_PATH
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": DATA_DIR / "flowbiz.sqlite3",
+        "NAME": _db_path,
     }
 }
 

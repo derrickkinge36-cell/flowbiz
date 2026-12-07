@@ -7,7 +7,7 @@ One Django project, one SQLite file, one user's laptop. The Django admin is the 
 ```
 Browser (127.0.0.1) -> Django (auth, permissions, CSRF) -> model methods (state machines, gates) -> SQLite
                                                        \-> AuditEvent (append-only)
-Management commands: setup_roles, seed_services, load_synthetic_demo, weekly_report, backup_db, restore_db, db_status, seed_registers, seed_service_packs, seed_service_demos
+Management commands: setup_roles, seed_services, load_synthetic_demo, weekly_report, backup_db, restore_db, db_status, seed_registers, seed_service_packs, seed_service_demos, demo_reset
 ```
 
 Rules live in model methods, not the UI, so every path (admin, shell, future API) goes through the same checks. `core/workflow.py::transition()` is the single gate for state changes: it checks the allowed map, runs a guard, requires a reason, saves, and writes an audit event.

@@ -7,3 +7,4 @@ __pycache__/
 venv/
 *.log
 exports/
+demo_data/

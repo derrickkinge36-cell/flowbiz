@@ -1,0 +1,29 @@
+{% extends "showcase/base.html" %}
+{% block content %}
+<h1>Better systems, better business</h1>
+<p>FLOWBIZ helps small and medium businesses in Kenya run the follow-up work that quietly loses them money: answering enquiries, finding the right buyers, chasing paperwork on unpaid invoices, and keeping their Google listing in order.</p>
+<p>This demo walks through each service using a fictional business. You can see the records, the checks, and the draft report a client would get.</p>
+
+<h2>How the work is controlled</h2>
+<ol class="steps">
+  <li>We agree scope, data access and a measured baseline before any work starts.</li>
+  <li>Assistants and staff prepare drafts. Nothing goes out on its own.</li>
+  <li>A named person approves the exact message, recipient and channel. Any edit needs a fresh approval.</li>
+  <li>A human sends it from the client's own account and records that they did.</li>
+  <li>Complaints, disputes and sensitive cases go straight to a person.</li>
+</ol>
+
+<h2>The four services</h2>
+<div class="grid">
+{% for c in cards %}
+  <section class="card" aria-labelledby="svc-{{ c.service.code }}">
+    <h3 id="svc-{{ c.service.code }}" style="margin-top:0">{{ c.service.name }}</h3>
+    {% if c.pack %}<p>{{ c.pack.summary }}</p>
+    <p><span class="tag {% if c.pack.status == 'draft' %}draft{% endif %}">{{ c.pack.get_status_display }}</span></p>{% endif %}
+    <p><a href="/demo/{{ c.service.code }}/">See the walkthrough<span class="visually-hidden"> for {{ c.service.name }}</span></a></p>
+  </section>
+{% empty %}
+  <p>No demo data loaded. Run <code>python manage.py demo_reset</code> in demo mode.</p>
+{% endfor %}
+</div>
+{% endblock %}

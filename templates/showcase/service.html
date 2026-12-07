@@ -1,0 +1,87 @@
+{% extends "showcase/base.html" %}
+{% block title %}{{ service.name }} | FLOWBIZ demo{% endblock %}
+{% block content %}
+<p><a href="/demo/">All services</a></p>
+<h1>{{ service.name }}</h1>
+{% if pack %}
+<p>{{ pack.summary }}</p>
+<p><span class="tag draft">Service pack {{ pack.get_status_display }}</span></p>
+
+<h2>1. Who it suits</h2>
+<p>{{ pack.ideal_fit }}</p>
+<p class="muted"><strong>Not for:</strong> {{ pack.exclusions }}</p>
+
+<h2>2. How it runs</h2>
+<p>{{ pack.workflow_summary }}</p>
+<p class="muted"><strong>Who does what:</strong> {{ pack.human_roles }}</p>
+{% endif %}
+
+{% if client %}
+<h2>3. Fictional client: {{ client }}</h2>
+<p>Onboarding gates. Work only starts once data access is approved and a baseline is agreed.</p>
+<ul>{% for label, done in gates %}<li class="{% if done %}ok{% else %}no{% endif %}">{{ label }}{% if not done %} <span class="muted">(not yet)</span>{% endif %}</li>{% endfor %}</ul>
+
+<h2>4. Work tracked step by step</h2>
+<div class="table-scroll"><table>
+<caption class="muted" style="text-align:left;padding:.5rem .6rem">Delivery tasks from the draft workflow</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Task</th><th scope="col">State</th></tr></thead>
+<tbody>{% for t in tasks %}<tr><td>{{ t.step_order }}</td><td>{{ t.title }}</td><td>{{ t.get_state_display }}</td></tr>{% endfor %}</tbody>
+</table></div>
+
+{% if enquiries %}
+<h2>5. Enquiry handling: baseline vs pilot sample</h2>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Period</th><th scope="col">Enquiries</th><th scope="col">Median first reply (min)</th><th scope="col">Never answered</th><th scope="col">Followed up</th></tr></thead>
+<tbody>{% for r in enquiries %}<tr><td>{{ r.period }}</td><td>{{ r.n }}</td><td>{{ r.median|default:"not measured" }}</td><td>{{ r.unanswered }}</td><td>{{ r.followed }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted">No names, numbers or message text are stored. Orders from enquiries are marked "not measured" unless the client's records link them reliably.</p>
+{% endif %}
+
+{% if prospects %}
+<h2>5. Researched accounts and outreach gates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Company</th><th scope="col">Evidence of fit</th><th scope="col">Confidence</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for a in prospects %}<tr><td>{{ a.company_name }}</td><td>{{ a.fit_evidence }} <span class="muted">(source: {{ a.source }})</span></td><td>{{ a.get_confidence_display }}</td><td>{{ a.get_status_display }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted">Accounts need approval before outreach. A message counts as sent only after a human sent it and recorded it.</p>
+{% endif %}
+
+{% if receivables %}
+<h2>5. Invoice records, reconciled</h2>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Invoice</th><th scope="col">Amount</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Flags</th></tr></thead>
+<tbody>{% for r in receivables %}<tr><td>{{ r.ref }}</td><td>{{ r.currency }} {{ r.amount }}</td><td>{{ r.due|date:"d M Y" }}</td><td>{{ r.status }}</td><td>{{ r.flags|default:"none" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted">Clerical follow-up only. Disputes stop reminders and go to the client. No legal, tax or collection advice. Amounts come from the client and are never edited by FLOWBIZ.</p>
+{% endif %}
+
+{% if reviews %}
+<h2>5. Listing audit and reviews</h2>
+{% if audit %}<p>Audit dated {{ audit.audited_on|date:"d M Y" }}: {{ audit.review_count }} reviews, average {{ audit.average_rating }}. {{ audit.notes }}</p>{% endif %}
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Rating</th><th scope="col">Excerpt</th><th scope="col">Theme</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for r in reviews %}<tr><td>{{ r.rating }}</td><td>{{ r.excerpt }}</td><td>{{ r.get_theme_display }}</td><td>{% if r.urgent %}Urgent: handled by the owner{% else %}{{ r.get_status_display }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted">No fake reviews, no incentives, no asking anyone to change a review. Urgent reviews go to the owner.</p>
+{% endif %}
+
+<h2>6. Human approval gates</h2>
+{% for a in approvals %}
+<div class="card" style="margin-bottom:.75rem">
+  <p style="margin-top:0"><strong>{{ a.action|capfirst }}</strong> via {{ a.channel }}. <span class="tag">{{ a.status }}</span></p>
+  <p style="margin-bottom:0">{{ a.payload }}</p>
+</div>
+{% empty %}<p class="muted">No approvals in this example.</p>{% endfor %}
+
+<h2>7. Weekly report (draft for human review)</h2>
+{% if report %}<pre class="report">{{ report }}</pre>{% else %}<p class="muted">No report generated.</p>{% endif %}
+{% else %}
+<p>No demo data loaded for this service. Run <code>python manage.py demo_reset</code> in demo mode.</p>
+{% endif %}
+
+{% if pack %}
+<h2>What we do not promise</h2>
+<p>{{ pack.not_promised }}</p>
+<p class="muted">Price, duration and terms are agreed separately and are not shown here.</p>
+{% endif %}
+{% endblock %}

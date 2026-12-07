@@ -151,5 +151,17 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 **Linux:** `python manage.py test tests` -> **56 tests, OK** (7 new). File-DB exercise: migrate, setup_roles, seed_services, seed_service_packs, seed_service_demos on a fresh scratch DB; report banner confirmed.
 **Windows:** not yet run for this phase.
 
+## Plan Phase 4: Prospect showcase (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:**
+- Demo mode (`FLOWBIZ_DEMO_MODE=true`): uses `demo_data/flowbiz-demo.sqlite3` (or `FLOWBIZ_DEMO_DATA_DIR`), never `data/flowbiz.sqlite3`. Settings refuse to start if the demo path resolves to the operational DB.
+- `DemoModeMiddleware`: in demo mode only `/demo/` is reachable (admin, dashboard, review, billing etc. return 404, even for a logged-in user); only GET/HEAD allowed; `noindex` and `no-store` headers. Outside demo mode `/demo/` returns 404.
+- Showcase pages: landing (`/demo/`) and one walkthrough per service: fit, workflow, onboarding gates, tasks, service records, approval gates, draft weekly report, what we do not promise. Persistent banner "Synthetic example, not a client result... Nothing is sent from this demo". Pack status shown as DRAFT. Email addresses masked. Price and terms not shown. Queries filter to synthetic records only.
+- Accessibility: skip link (first Tab stop), landmarks, table headers and captions, visible focus ring, no JavaScript, responsive grid (no horizontal scroll at 390 px).
+- `demo_reset`: refuses unless demo mode is on and the DB file ends in `-demo.sqlite3` and is not the operational DB; then migrate, flush, roles, services, packs, a no-login owner account, and the four service demos.
+
+**Linux:** `python manage.py test tests` -> **61 tests, OK** (5 new). Manual: demo_reset refused outside demo mode; rebuilt scratch demo DB in demo mode; runserver in demo mode: /demo/ pages 200, /admin/ 404, POST 405; Playwright screenshots at 1200 px and 390 px reviewed; first Tab lands on "Skip to content".
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

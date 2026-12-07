@@ -4,6 +4,7 @@ from django.urls import path
 from core.views import dashboard, review_queue
 from core.workspace_views import billing_report, client_workspace, knowledge_history, lead_summary, retention_queue
 from reports.views import report_download
+from services.showcase_views import showcase_home, showcase_service
 
 admin.site.site_header = "FLOWBIZ operating system"
 admin.site.site_title = "FLOWBIZ"
@@ -18,5 +19,7 @@ urlpatterns = [
     path("retention/", retention_queue, name="retention_queue"),
     path("billing/", billing_report, name="billing_report"),
     path("reports/<uuid:pk>/download/", report_download, name="report_download"),
+    path("demo/", showcase_home, name="showcase_home"),
+    path("demo/<slug:code>/", showcase_service, name="showcase_service"),
     path("admin/", admin.site.urls),
 ]

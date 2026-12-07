@@ -151,3 +151,16 @@ Keep at least one backup off the laptop (encrypted USB or approved cloud folder)
 ## Not implemented yet
 
 Any real AI provider (manual and mock only), approved wording for SOPs and message templates (starter drafts only), incident and deletion workflow records, client report sending (always manual), any external integration, any deployment.
+
+## Prospect showcase (demo mode)
+
+A read-only walkthrough of the four services using fictional businesses. It runs on its own database file (`demo_data\flowbiz-demo.sqlite3`) and refuses to touch your real database. In demo mode there is no admin, no login and no operational page; only `/demo/` answers, and only to GET requests.
+
+```powershell
+$env:FLOWBIZ_DEMO_MODE = "true"
+python manage.py demo_reset                     # wipes and reseeds the DEMO file only; refuses outside demo mode
+python manage.py runserver 127.0.0.1:8001       # open http://127.0.0.1:8001/demo/
+Remove-Item Env:FLOWBIZ_DEMO_MODE               # back to normal mode in this window
+```
+
+Use a separate PowerShell window for the demo so your normal session keeps using the real database. Keep the showcase on your own screen (127.0.0.1). It is not for public hosting.
