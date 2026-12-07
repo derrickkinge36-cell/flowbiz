@@ -1,6 +1,6 @@
 """Restore a backup to a COPY and check it. Replacing the active database needs typed confirmation."""
 import shutil
-import sqlite3
+from core.sqlite_util import copy_db, opened
 from pathlib import Path
 
 from django.conf import settings
@@ -12,7 +12,7 @@ CHECK_TABLES = ["auth_user", "crm_organisation", "crm_lead", "clients_client", "
 
 
 def inspect(path: Path):
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as c:
+    with opened(path, readonly=True) as c:
         integrity = c.execute("PRAGMA integrity_check").fetchone()[0]
         tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in CHECK_TABLES if t in tables}
@@ -46,8 +46,7 @@ class Command(BaseCommand):
             if dest == active:
                 raise CommandError("Destination is the active database. Use --replace-active instead.")
             dest.parent.mkdir(parents=True, exist_ok=True)
-            with sqlite3.connect(src) as s, sqlite3.connect(dest) as d:
-                s.backup(d)
+            copy_db(src, dest)
             i2, c2, _ = inspect(dest)
             same = c2 == counts
             self.stdout.write(self.style.SUCCESS(f"Restored copy: {dest}  integrity={i2}  counts match backup={same}"))
@@ -58,8 +57,6 @@ class Command(BaseCommand):
             raise CommandError("Cancelled. Nothing changed.")
         safety = active.parent / "backups" / f"pre-restore-{timezone.localtime():%Y%m%d-%H%M%S}.sqlite3"
         safety.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(active) as s, sqlite3.connect(safety) as d:
-            s.backup(d)
-        with sqlite3.connect(src) as s, sqlite3.connect(active) as d:
-            s.backup(d)
+        copy_db(active, safety)
+        copy_db(src, active)
         self.stdout.write(self.style.SUCCESS(f"Active database replaced. Previous version saved at {safety}"))

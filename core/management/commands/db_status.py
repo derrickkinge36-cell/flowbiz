@@ -1,5 +1,5 @@
 """Read-only status: which database, its size, integrity, unapplied migrations, record counts. Prints no secrets."""
-import sqlite3
+from core.sqlite_util import opened
 from pathlib import Path
 
 from django.conf import settings
@@ -19,7 +19,7 @@ class Command(BaseCommand):
         self.stdout.write(f"Demo mode: {demo}")
         if not db.exists():
             return
-        with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as c:
+        with opened(db, readonly=True) as c:
             self.stdout.write(f"Integrity: {c.execute('PRAGMA quick_check').fetchone()[0]}")
         ex = MigrationExecutor(connection)
         plan = ex.migration_plan(ex.loader.graph.leaf_nodes())

@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Meeting prep: {{ lead.organisation }}{% endblock %}
+{% block content %}
+<style>@media print{#header,.breadcrumbs,#footer,.noprint{display:none}}.fb-warn{background:#fff4d6;padding:8px;border:1px solid #e8d48a}</style>
+<h1>Meeting prep: {{ lead.organisation }}</h1>
+<p>Prepared {{ now|date:"j M Y H:i" }} EAT. Internal, not for the prospect. {% if lead.is_synthetic %}<strong>SYNTHETIC record.</strong>{% endif %}
+<a class="noprint" href="javascript:window.print()">Print</a> · <a class="noprint" href="{% url 'admin:crm_lead_change' lead.pk %}">Edit lead</a> · <a class="noprint" href="{% url 'proposal_draft' lead.pk %}">Proposal draft</a></p>
+<h2>Basics</h2>
+<p>{{ lead.organisation.sector|default:"Sector not recorded" }}, {{ lead.organisation.location|default:"location not recorded" }}. How found: {{ lead.organisation.how_found|default:"not recorded" }}. Stage: {{ lead.get_stage_display }}. Service of interest: {{ lead.service|default:"not set" }}. Qualification signals recorded: {{ lead.qualification_score|default:0 }} of 6.</p>
+<h2>Verified facts (with source)</h2>
+<ul>{% for e in facts %}<li>{{ e.statement }} <small>Source: {% if e.source.url %}<a href="{{ e.source.url }}" rel="noopener noreferrer">{{ e.source.title }}</a>{% else %}{{ e.source|default:"MISSING" }}{% endif %}{% if e.source %}, accessed {{ e.source.accessed_on|date:"j M Y" }}{% endif %}</small></li>{% empty %}<li>No sourced facts yet. Research before the meeting.</li>{% endfor %}</ul>
+{% if unsourced_facts %}<p class="fb-warn">{{ unsourced_facts|length }} fact(s) have no source. Treat them as guesses until sourced.</p>{% endif %}
+<h2>Inferences and hypotheses (not verified)</h2>
+<ul>{% for e in inferences %}<li>[{{ e.get_kind_display }}] {{ e.statement }}</li>{% empty %}<li>None recorded</li>{% endfor %}</ul>
+<h2>What we know from conversations</h2>
+<ul>{% for i in interviews %}<li>{{ i.held_on|date:"j M Y" }} ({{ i.get_interviewee_type_display }}): {{ i.pain|default:"no pain recorded"|truncatechars:160 }}</li>{% empty %}<li>No interviews yet</li>{% endfor %}</ul>
+<p>Pain: {{ lead.pain|default:"?" }} · Workaround: {{ lead.current_workaround|default:"?" }} · Buyer: {{ lead.buyer|default:"?" }} · Urgency: {{ lead.urgency|default:"?" }}</p>
+<h2>Questions to ask</h2>
+<ol>{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ol>
+{% if pack %}<p><strong>Service intake ({{ pack.service.name }}, {{ pack.get_status_display }}):</strong> {{ pack.intake_questions }}</p>
+<p><strong>Disqualifiers:</strong> {{ pack.exclusions }}</p>
+<p><strong>Do not promise:</strong> {{ pack.not_promised }}</p>{% endif %}
+<h2>Likely objections</h2>
+<ul>{% for o, a in objections %}<li><strong>{{ o }}</strong> {{ a }}</li>{% endfor %}</ul>
+<h2>After the meeting</h2>
+<p>Log the interview (with consent context), add evidence, set the next action, update the stage. Send any follow-up yourself.</p>
+{% endblock %}

@@ -33,7 +33,37 @@ class BackupRestoreTests(TransactionTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "b.sqlite3"
             import sqlite3
-            sqlite3.connect(f).execute("CREATE TABLE django_migrations (id int)").connection.commit()
+            c = sqlite3.connect(f)
+            c.execute("CREATE TABLE django_migrations (id int)")
+            c.commit(); c.close()
             with mock.patch("builtins.input", return_value="no"):
                 with self.assertRaises(CommandError):
                     call_command("restore_db", backup=str(f), replace_active=True, stdout=StringIO())
+
+
+class SqliteHandleTests(TransactionTestCase):
+    """Windows regression (found on Derrick's PC, 7 Dec 2026): files must be deletable right after backup/restore."""
+    def test_files_not_left_open_after_backup_and_restore(self):
+        import os
+        import sqlite3
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.sqlite3"
+            c = sqlite3.connect(src)
+            c.execute("CREATE TABLE django_migrations (id int)")
+            c.commit(); c.close()
+            dest = Path(tmp) / "copy.sqlite3"
+            call_command("restore_db", backup=str(src), dest=str(dest), stdout=StringIO())
+            made, real = [], sqlite3.connect
+
+            def tracking(*a, **k):
+                conn = real(*a, **k)
+                made.append(conn)
+                return conn
+            with mock.patch("core.sqlite_util.sqlite3.connect", side_effect=tracking):
+                call_command("restore_db", backup=str(src), dest=str(Path(tmp) / "c2.sqlite3"), stdout=StringIO())
+            self.assertGreaterEqual(len(made), 4)
+            for conn in made:
+                with self.assertRaises(sqlite3.ProgrammingError):  # closed connections refuse work
+                    conn.execute("SELECT 1")
+            for f in (src, dest, Path(tmp) / "c2.sqlite3"):
+                os.remove(f)  # would raise WinError 32 on Windows if a handle were still open

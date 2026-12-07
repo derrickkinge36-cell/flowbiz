@@ -1,0 +1,27 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Proposal draft: {{ lead.organisation }}{% endblock %}
+{% block content %}
+<style>@media print{#header,.breadcrumbs,#footer,.noprint{display:none}}.fb-draft{border:2px solid #7a1d1d;color:#7a1d1d;padding:6px;font-weight:bold}</style>
+<p class="fb-draft">DRAFT for Derrick. Not approved. Not sent. Placeholders must be decided before this goes to anyone. To send: copy into your own document, then record a proposal approval request on the lead (exact recipient and channel) and send it yourself.</p>
+<p class="noprint"><a href="javascript:window.print()">Print</a> · <a href="{% url 'meeting_prep' lead.pk %}">Meeting prep</a></p>
+<h1>Proposal: {{ pack.service.name|default:"[service]" }} for {{ lead.organisation }}</h1>
+<p>Date: {{ now|date:"j M Y" }}. Prepared by FLOWBIZ.</p>
+<h2>1. What we heard</h2>
+<p>{{ lead.pain|default:"[Pain in the client's words. Record it from discovery first.]" }}</p>
+<p>Today: {{ lead.current_workaround|default:"[current workaround]" }}.</p>
+<h2>2. What we propose</h2>
+<p>{{ pack.proposal_scope|default:"[scope paragraph from the service pack]" }}</p>
+<h2>3. Included</h2><p>{{ pack.deliverables|default:"[deliverables]" }}</p>
+<h2>4. Not included</h2><p>{{ pack.exclusions|default:"[exclusions]" }}</p>
+<h2>5. What we need from you</h2><p>{{ pack.client_responsibilities|default:"[client responsibilities]" }}</p>
+<h2>6. How data is handled</h2><p>{{ pack.data_fields|default:"[data fields]" }} Written authority before we receive any data. Retention and return or deletion agreed in writing. [Data handling terms: pending counsel review C-002, C-011.]</p>
+<h2>7. Approvals</h2><p>{{ pack.human_roles|default:"[roles]" }} Every external message is approved by a named person and sent by a human.</p>
+<h2>8. How we will measure</h2>
+<ul>{% for m in pack.metric_definitions %}<li>{{ m.name }}: {{ m.definition }} (denominator: {{ m.denominator }})</li>{% empty %}<li>[metrics]</li>{% endfor %}</ul>
+<p>Baseline first. Results are counted only from your own records.</p>
+<h2>9. Pilot option</h2>
+<p>Option: a time-limited pilot. Duration: {{ tbd }}. Free or paid: {{ tbd }}. Eligibility and workload limit: {{ tbd }}. Success criteria: {{ tbd }}. Review dates: weekly check-in and an end-of-pilot review. Exit: stop, extend, or continue as paid by written agreement only.</p>
+<h2>10. Price</h2><p>{{ tbd }} (D-007).</p>
+<h2>11. What we do not promise</h2><p>{{ pack.not_promised|default:"[not promised]" }}</p>
+{% if pack.status == "needs_professional_review" %}<p class="fb-draft">This service needs professional review before it can be offered.</p>{% endif %}
+{% endblock %}

@@ -211,5 +211,11 @@ Derrick's expanded brief supersedes the Infrastructure Completion Plan. Plan pha
 **Linux:** `python manage.py test tests` -> **83 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Windows verification run 1 (Derrick's PC, 7 Dec 2026, code at cfd96f9 = Plan Phase 1)
+
+**Verified on Windows:** Python 3.12.10, Django 5.2.20. db_status: integrity ok, 0 unapplied migrations, DEBUG off, secret key configured. backup_db: ok (integrity ok). Migrate on a copy: nothing to apply; counts match. setup_roles: ok; Founder group has 0 members (Derrick's account is a superuser, so it already has every permission). `check`: no issues; `check --deploy`: only the 4 expected HTTPS warnings. Real database untouched.
+**Failed on Windows:** tests 38/40. Two backup/restore tests errored with WinError 32 when deleting temp files: `with sqlite3.connect(...)` does not close connections, and Windows keeps the file locked. Restore-to-copy step not run (stop rule).
+**Fix (Linux-verified, Windows re-run pending):** new core/sqlite_util.py (`opened`, `copy_db`) closes every connection; backup_db, restore_db, db_status and the test use it. New regression test checks every connection the restore path opens is closed and the files can be deleted.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

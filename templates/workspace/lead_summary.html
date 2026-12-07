@@ -3,7 +3,7 @@
 {% block content %}
 <style>@media print{#header,.breadcrumbs,#footer,.noprint{display:none}}dt{font-weight:bold;margin-top:8px}</style>
 <h1>Discovery summary: {{ lead.organisation }}</h1>
-<p>Printed {{ now|date:"j M Y H:i" }} EAT. Internal. {% if lead.is_synthetic %}SYNTHETIC record.{% endif %} <a class="noprint" href="javascript:window.print()">Print</a> · <a class="noprint" href="{% url 'admin:crm_lead_change' lead.pk %}">Edit</a></p>
+<p>Printed {{ now|date:"j M Y H:i" }} EAT. Internal. {% if lead.is_synthetic %}SYNTHETIC record.{% endif %} <a class="noprint" href="javascript:window.print()">Print</a> · <a class="noprint" href="{% url 'admin:crm_lead_change' lead.pk %}">Edit</a> · <a class="noprint" href="{% url 'meeting_prep' lead.pk %}">Meeting prep</a> · <a class="noprint" href="{% url 'proposal_draft' lead.pk %}">Proposal draft</a></p>
 <dl>
 <dt>Stage</dt><dd>{{ lead.get_stage_display }} ({{ lead.days_in_stage }} days)</dd>
 <dt>Service of interest</dt><dd>{{ lead.service|default:"not set" }}</dd>
