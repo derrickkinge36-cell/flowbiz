@@ -295,7 +295,18 @@ Python 3.12.10, Django 5.2.20, PowerShell, existing .venv. Code obtained by clon
 **Tests changed:** `tests/test_showcase.py` now expects the receivables demo page to be hidden and `/` to be the public home in public mode (tightened, not weakened). New `tests/test_website.py` (8 tests).
 **Migrations:** none. Database untouched.
 **Linux:** `python manage.py test tests` -> **108 tests, OK**.
-**Windows:** pending this release (see next entry).
+**Windows:** run 3 PASSED (see next entry).
+
+## Windows verification run 3 (Derrick's PC, 7 Dec 2026, code 3c39c7e): PASSED
+
+Code: temp clone at %TEMP%\flowbiz-src moved to 3c39c7e, copied in with robocopy (34 files, 0 failed, nothing deleted; .env, .env.example, data, demo_data, .venv untouched). No git command run in the FLOWBIZ folder.
+- `backup_db` -> data\backups\flowbiz-20261207-151614.sqlite3 (integrity ok).
+- `migrate`: no migrations to apply. `check`: no issues.
+- `python manage.py test tests` -> **108 tests, OK** (73.7 s).
+- Public preview mode (port 8001, demo DB, demo_reset: 4 synthetic demos, all DRAFT): 200 for /, /services/, the three public service pages, /how-it-works/, /about/, /faq/, /contact/, /demo/, /demo/tour/. 404 for /services/receivables-admin/, /demo/receivables-admin/, /admin/, /site-content/.
+- Normal mode (port 8002): / -> 302 to /admin/login/?next=/; /services/ -> 404.
+- `db_status`: real database intact, integrity ok, 0 unapplied migrations, 1 user, DEBUG off, demo mode off.
+- This log entry itself was written after the run (doc-only); it was copied to the PC's docs folder directly.
 
 ## Next
 Derrick reviews the website preview and the founder guide, fills in `website/content.py` items, and works through Launch Book section 12. Stage 4 (paying pilots) follows those decisions. Public hosting stays off until a written plan is approved.
