@@ -102,5 +102,25 @@ python manage.py shell < verify3.py      # Stage 3: 40/40
 
 **Not verified:** Windows run, human browser walk-through, restore from backup.
 
+## Direction change (7 Dec 2026)
+
+Derrick replaced "Stage 4: two paying pilots" with the FLOWBIZ Infrastructure Completion Plan: finish the core OS, service packs and a safe prospect showcase before prospecting. Phases 0 to 7 below follow that plan.
+
+## Plan Phase 0: Re-baseline (7 Dec 2026): DONE
+
+See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a git checkout; live DB and one backup present; `.env.example` held a real-looking key (not printed) and was reset to the placeholder. No database or `.env` touched.
+
+## Plan Phase 1: Reliability and Windows parity: IN PROGRESS
+
+**Linux (cloud sandbox, Python 3.13.18, Django 5.2.20):**
+- Committed test suite `tests/` (replaces the temporary scripts): approvals and audit, pipeline/onboarding/delivery gates, imports, receivables, agents, web/permissions, backup/restore. `python manage.py test tests` -> **40 tests, OK**.
+- New `restore_db` (restore to a checked copy; replacing the active DB needs `--replace-active` plus typed RESTORE and takes a safety backup first) and `db_status` (read-only: path, integrity, pending migrations, counts, synthetic counts; prints no secrets).
+- File-database exercise: migrate -> backup_db (integrity ok) -> restore_db to copy (integrity ok, counts match) -> db_status (0 unapplied).
+- Quieter logs: expected 403s no longer print stack traces.
+- README: upgrade steps, key rotation, restore, PowerShell troubleshooting.
+- No new migrations in this phase.
+
+**Windows (Derrick's PC):** pending, see next entry.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

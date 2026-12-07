@@ -77,6 +77,29 @@ Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ f
 
 Sample synthetic files to try the import: `samples/SYNTHETIC_receivables.csv` (has deliberate bad rows) and `samples/SYNTHETIC_contacts.csv`.
 
+## Upgrading after new code arrives
+
+Run these from the FLOWBIZ folder (the one containing `manage.py`), in PowerShell, with the venv active:
+
+```powershell
+python manage.py db_status            # read-only: which DB, integrity, pending migrations, counts
+python manage.py backup_db            # always back up before migrating
+python manage.py migrate
+python manage.py setup_roles          # re-applies group permissions; does not touch users
+python manage.py seed_services        # adds new draft templates; never approves or overwrites
+python manage.py test tests           # committed test suite (uses a throwaway test database)
+```
+
+## Rotate the secret key
+
+If the key was ever pasted into chat, email or `.env.example`, replace it before entering real client data:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Open `.env` in Notepad, replace the value after `FLOWBIZ_SECRET_KEY=`, save, restart the server. You will need to log in again. Keep `.env.example` as the placeholder `replace-me`.
+
 ## Data location
 
 SQLite database at `data/flowbiz.sqlite3` (or `FLOWBIZ_DATA_DIR`). The `data/` folder is git-ignored and must never be committed.
@@ -88,9 +111,20 @@ python manage.py backup_db                         # writes data/backups/flowbiz
 python manage.py backup_db --dest "D:\FLOWBIZ-backups"
 ```
 
-Restore: stop the server, copy the chosen backup over `data/flowbiz.sqlite3`, start the server. Test a restore once before the first pilot. Keep at least one backup off the laptop (encrypted USB or approved cloud folder).
+Test a restore without touching your live data (writes a checked copy under `data/restore-test/`):
+
+```powershell
+python manage.py restore_db --backup data\backups\<file>.sqlite3
+```
+
+Real restore (only if the live database is damaged): stop the server, then run with `--replace-active`. It shows what it will replace, takes a safety backup of the current database, and only continues if you type `RESTORE`.
+
+Keep at least one backup off the laptop (encrypted USB or approved cloud folder).
 
 ## Troubleshooting
+
+- Run every command in **PowerShell**, from the FLOWBIZ folder that contains `manage.py`. Check with `dir manage.py`. Commands typed into Notepad or another folder will not work.
+- The prompt should start with `(.venv)`. If not, run `.\.venv\Scripts\Activate.ps1` first.
 
 - `FLOWBIZ_SECRET_KEY is not set`: create `.env` from `.env.example` and set the key.
 - `python` not found: reinstall Python with "Add to PATH" ticked, or use `py` instead of `python`.
