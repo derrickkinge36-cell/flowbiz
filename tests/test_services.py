@@ -21,14 +21,27 @@ class ServicePackTests(FlowbizTestCase):
     def test_four_drafts_idempotent_none_approved(self):
         call_command("seed_service_packs", stdout=StringIO())
         self.assertEqual(ServicePack.objects.count(), 4)
-        self.assertFalse(ServicePack.objects.exclude(status="draft").exists())
+        self.assertFalse(ServicePack.objects.filter(status="approved").exists())
+        self.assertEqual(ServicePack.objects.get(service__code="receivables-admin").status, "needs_professional_review")
+        self.assertEqual(ServicePack.objects.exclude(service__code="receivables-admin").exclude(status="draft").count(), 0)
         for p in ServicePack.objects.all():
             self.assertIn("price", p.open_decisions.lower())
             self.assertTrue(p.not_promised.strip())
             self.assertTrue(p.metric_definitions)
 
+    def test_needs_review_pack_cannot_be_approved_until_review_recorded(self):
+        pack = ServicePack.objects.get(service__code="receivables-admin")
+        with self.assertRaises(ValidationError):
+            pack.approve(self.fresh(self.founder), "looks fine")
+        with self.assertRaises(ValidationError):
+            pack.set_review_status(self.founder, "ready_for_derrick", "ok now")
+        with self.assertRaises(ValidationError):
+            pack.set_review_status(self.founder, "approved", "Counsel review done")
+        pack.set_review_status(self.founder, "ready_for_derrick", "Counsel review done by named advocate (test)")
+        self.assertEqual(pack.status, "ready_for_derrick")
+
     def test_approve_needs_permission_and_note(self):
-        pack = ServicePack.objects.first()
+        pack = ServicePack.objects.get(service__code="whatsapp-conversion")
         with self.assertRaises(PermissionDenied):
             pack.approve(self.fresh(self.operator), "ready")
         with self.assertRaises(ValidationError):
@@ -55,7 +68,7 @@ class ServiceDemoTests(FlowbizTestCase):
             self.assertIn("SYNTHETIC EXAMPLE - NOT A CLIENT RESULT", r.body)
         self.assertEqual(set(WorkflowTemplate.objects.filter(status="approved").values_list("pk", flat=True)), tpl_before)
         self.assertEqual(set(KnowledgeItem.objects.filter(status="approved").values_list("pk", flat=True)), ki_before)
-        self.assertFalse(ServicePack.objects.exclude(status="draft").exists())
+        self.assertFalse(ServicePack.objects.filter(status="approved").exists())
         # Every approval created by the demo is synthetic; only the B2B "sent" ones were executed (fictional human send).
         self.assertFalse(ApprovalRequest.objects.filter(is_synthetic=False).exists())
         self.assertFalse(ApprovalRequest.objects.filter(status="executed_by_human").exclude(action_type="send_outreach").exists())

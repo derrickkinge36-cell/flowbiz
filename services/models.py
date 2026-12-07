@@ -11,12 +11,14 @@ from core.workflow import TransitionError, transition
 class ServicePack(BaseRecord):
     class Status(models.TextChoices):
         DRAFT = "draft", "DRAFT (not approved)"
+        READY = "ready_for_derrick", "READY FOR DERRICK"
+        NEEDS_REVIEW = "needs_professional_review", "NEEDS PROFESSIONAL REVIEW"
         APPROVED = "approved", "Approved by Derrick"
         RETIRED = "retired", "Retired"
 
     service = models.ForeignKey("delivery.Service", on_delete=models.PROTECT, related_name="packs")
     version = models.PositiveIntegerField(default=1)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, editable=False)
+    status = models.CharField(max_length=30, choices=Status.choices, default=Status.DRAFT, editable=False)
     summary = models.TextField()
     ideal_fit = models.TextField(help_text="Signals that a business is a good fit.")
     exclusions = models.TextField(help_text="Who/what we do not take on.")
@@ -33,6 +35,8 @@ class ServicePack(BaseRecord):
     client_responsibilities = models.TextField()
     not_promised = models.TextField(help_text="What we do not promise.")
     open_decisions = models.TextField(blank=True, help_text="Price, terms, legal review etc. still open.")
+    proposal_scope = models.TextField(blank=True, help_text="Scope paragraph a proposal may reuse (draft).")
+    review_note = models.TextField(blank=True, editable=False)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", editable=False)
     approved_at = models.DateTimeField(null=True, blank=True, editable=False)
 
@@ -46,8 +50,10 @@ class ServicePack(BaseRecord):
     def approve(self, actor, note):
         if not actor.has_perm("delivery.approve_template"):
             raise PermissionDenied("Only Derrick can approve a service pack.")
-        if self.status != self.Status.DRAFT:
-            raise ValidationError("Only drafts can be approved.")
+        if self.status == self.Status.NEEDS_REVIEW:
+            raise ValidationError("This pack needs professional review first. Record the review, then mark it ready for Derrick.")
+        if self.status not in (self.Status.DRAFT, self.Status.READY):
+            raise ValidationError("Only drafts or packs ready for Derrick can be approved.")
         if not note.strip():
             raise ValidationError("Record why this pack is ready (e.g. price and terms approved, counsel review done).")
         for old in ServicePack.objects.filter(service=self.service, status=self.Status.APPROVED).exclude(pk=self.pk):
@@ -56,6 +62,20 @@ class ServicePack(BaseRecord):
         self.status, self.approved_by, self.approved_at = self.Status.APPROVED, actor, timezone.now()
         self.save(update_fields=["status", "approved_by", "approved_at", "updated_at"])
         audit(actor, "service_pack_approved", self, reason=note)
+
+
+    def set_review_status(self, actor, status, note):
+        """Operator or Derrick: move between DRAFT, READY FOR DERRICK and NEEDS PROFESSIONAL REVIEW (never to approved)."""
+        allowed = (self.Status.DRAFT, self.Status.READY, self.Status.NEEDS_REVIEW)
+        if status not in allowed or self.status not in allowed:
+            raise ValidationError("Use approve() for approval; approved or retired packs cannot change status here.")
+        if not note.strip():
+            raise ValidationError("Add a note (what changed, or which professional review is needed or done).")
+        if self.status == self.Status.NEEDS_REVIEW and status != self.Status.NEEDS_REVIEW and "review" not in note.lower():
+            raise ValidationError("Say which professional review was done (the note must mention the review).")
+        self.status, self.review_note = status, note
+        self.save(update_fields=["status", "review_note", "updated_at"])
+        audit(actor, "service_pack_status", self, status=status, reason=note)
 
 
 class EnquirySample(BaseRecord):

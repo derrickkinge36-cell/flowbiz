@@ -31,16 +31,38 @@ def approve_pack(modeladmin, request, queryset):
                             "title": "Approve service pack", "form": NoteForm(), "queryset": queryset, "action_name": "approve_pack"})
 
 
+class StatusForm(forms.Form):
+    status = forms.ChoiceField(choices=[("draft", "DRAFT"), ("ready_for_derrick", "READY FOR DERRICK"),
+                                        ("needs_professional_review", "NEEDS PROFESSIONAL REVIEW")])
+    note = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}))
+
+
+@admin.action(description="Set review status (draft / ready / needs professional review)")
+def set_status(modeladmin, request, queryset):
+    if request.POST.get("apply"):
+        form = StatusForm(request.POST)
+        if form.is_valid():
+            for p in queryset:
+                try:
+                    p.set_review_status(request.user, form.cleaned_data["status"], form.cleaned_data["note"])
+                    modeladmin.message_user(request, f"{p}: updated", messages.SUCCESS)
+                except ValidationError as exc:
+                    modeladmin.message_user(request, f"{p}: {'; '.join(exc.messages)}", messages.ERROR)
+            return None
+    return TemplateResponse(request, "receivables/action_form.html", {**modeladmin.admin_site.each_context(request),
+                            "title": "Set service pack review status", "form": StatusForm(), "queryset": queryset, "action_name": "set_status"})
+
+
 @admin.register(ServicePack)
 class ServicePackAdmin(AuditedModelAdmin):
     list_display = ("service", "version", "status", "approved_by", "approved_at")
     list_filter = ("status",)
-    readonly_fields = ("status", "approved_by", "approved_at")
-    actions = AuditedModelAdmin.actions + [approve_pack]
+    readonly_fields = ("status", "review_note", "approved_by", "approved_at")
+    actions = AuditedModelAdmin.actions + [set_status, approve_pack]
 
     def get_readonly_fields(self, request, obj=None):
         ro = list(self.readonly_fields)
-        if obj and obj.status != ServicePack.Status.DRAFT:
+        if obj and obj.status in (ServicePack.Status.APPROVED, ServicePack.Status.RETIRED):
             ro += [f.name for f in ServicePack._meta.concrete_fields if f.editable and f.name not in ro]
         return ro
 

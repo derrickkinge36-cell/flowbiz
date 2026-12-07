@@ -19,7 +19,7 @@
   <section class="card" aria-labelledby="svc-{{ c.service.code }}">
     <h3 id="svc-{{ c.service.code }}" style="margin-top:0">{{ c.service.name }}</h3>
     {% if c.pack %}<p>{{ c.pack.summary }}</p>
-    <p><span class="tag {% if c.pack.status == 'draft' %}draft{% endif %}">{{ c.pack.get_status_display }}</span></p>{% endif %}
+    <p><span class="tag {% if c.pack.status != 'approved' %}draft{% endif %}">{{ c.pack.get_status_display }}</span></p>{% endif %}
     <p><a href="/demo/{{ c.service.code }}/">See the walkthrough<span class="visually-hidden"> for {{ c.service.name }}</span></a></p>
   </section>
 {% empty %}
