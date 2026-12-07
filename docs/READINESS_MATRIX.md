@@ -2,7 +2,7 @@
 
 Source: "FLOWBIZ Full Business Readiness" brief from Derrick, 7 Dec 2026 (his file `FLOWBIZ-Full-Business-Readiness-Claude-Brief.md`). It supersedes the Infrastructure Completion Plan. That plan's phases 0-6 were built first and are mapped below. History in docs/BUILD_LOG.md is kept as written.
 
-Statuses: **BUILT** (code or document exists and tests pass on Linux), **PARTIAL**, **NOT BUILT**, **NEEDS DERRICK** (a founder decision), **NEEDS PROFESSIONAL REVIEW**. "Verified" always says where: Linux sandbox or Derrick's Windows PC. Nothing below is verified on Windows yet.
+Statuses: **BUILT** (code or document exists and tests pass on Linux), **PARTIAL**, **NOT BUILT**, **NEEDS DERRICK** (a founder decision), **NEEDS PROFESSIONAL REVIEW**. "Verified" always says where: Linux sandbox or Derrick's Windows PC. The first table records status at the start of the brief and is kept as written. Current Windows status is in the end-of-build table: run 2 (f431a54) and run 3 (3c39c7e, website release, 108 tests OK) both passed on Derrick's PC.
 
 Re-baseline (7 Dec 2026, Linux sandbox): repo `derrickkinge36-cell/flowbiz` (private), branch main at 712a555, clean tree. Python 3.13 / Django 5.2.20 in the sandbox. `python manage.py test tests` -> 75 tests OK. `.env`, `data/`, `demo_data/`, `.venv/`, `*.sqlite3`, `exports/` are ignored. No tracked secrets or client files. Derrick's PC: Python 3.12 venv, .env present (value never read), data/flowbiz.sqlite3 plus one backup; code there is at Plan Phase 1 (cfd96f9) because later copies are blocked until the pending Remote Control card is answered.
 
@@ -43,7 +43,8 @@ The approval queue for Derrick is kept in docs/LAUNCH_BOOK.md (section "Open dec
 
 | Brief phase | Status | Notes |
 |---|---|---|
-| A Re-baseline and reliability | BUILT; VERIFIED on Linux and on Derrick's Windows PC | Windows run 2 (f431a54): 100 tests OK, backup, migrate, restore to copy, demo DB separation |
+| A Re-baseline and reliability | BUILT; VERIFIED on Linux and on Derrick's Windows PC | Windows run 2 (f431a54): 100 tests OK, backup, migrate, restore to copy, demo DB separation. Run 3 (3c39c7e): 108 tests OK, backup, migrate, route checks (restore not repeated; no restore code changed) |
+| Website and founder guide (7 Dec request) | BUILT; VERIFIED on Linux and on Derrick's Windows PC; NOT PUBLISHED | Local preview only. All copy DRAFT; contacts, privacy notice, consent, legal name, bio and hosting await Derrick/counsel. Receivables hidden (C-008) |
 | B Playbook and cockpit | BUILT (content DRAFT) | docs/playbook, /library/, registers in app, home links |
 | C Productised services | BUILT (packs DRAFT / receivables NEEDS PROFESSIONAL REVIEW) | docs/services, five-level status |
 | D Acquisition toolkit | BUILT (content DRAFT) | docs/sales, meeting prep, proposal draft, DRAFT templates |
