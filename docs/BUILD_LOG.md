@@ -47,5 +47,37 @@ python manage.py check --deploy       # 4 expected HTTPS warnings (local HTTP on
 
 **Open:** GitHub repo creation was refused by this session's GitHub access. Derrick to create `flowbiz` (private) or grant access.
 
-## Next: Stage 2 (pilot workflows), proposed
-Templates refined per service with QA checklists and escalations; CSV import with schema validation, size limit, quarantine and preview; receivables staging and exception report (no ledger writes); draft review queue; SOP/template approval flow; pilot readiness checklist.
+## Stage 2: Pilot workflows (7 Dec 2026): BUILT, MANUALLY VERIFIED WITH SYNTHETIC DATA
+
+**Target:** run synthetic examples end-to-end and verify exceptions and approval gates, without ledger writes or sending.
+
+**Built:**
+- `imports` app: CSV upload with preview, quarantine, dropped-column minimisation, size/row limits, no-overwrite commit, discard that clears staged data. Admin upload page and `import_csv` command.
+- `receivables` app: clerical receivable items, reconciliation flags, ageing buckets, exception/escalation handling that pauses contact and revokes pending drafts, reminder drafts from approved templates only with deterministic prohibited-language QA and a field allowlist, human-send recording, client-says-paid vs client-verified, ageing/exception report (`receivables_report`).
+- Approval actions for SOPs/message templates (versioned, approved content frozen, older versions retired) and for workflow templates.
+- Review queue page (`/review/`) listing everything waiting for a human.
+- Pilot readiness check on each client, plus docs/PILOT_CHECKLIST.md.
+- Starter DRAFT SOPs and templates seeded (neutral receivables reminder, WhatsApp follow-up, human-send SOP, escalation SOP). None approved.
+- Synthetic sample CSVs in `samples/`.
+- New permissions in `setup_roles` (re-run it after updating).
+
+**Commands run (Linux sandbox, Python 3.13, Django 5.2.20, fresh DB):**
+```
+python manage.py makemigrations   # delivery 0002, imports 0001, receivables 0001
+python manage.py check            # 0 issues
+python manage.py shell < verify.py   # Stage 1 regression: 29/29
+python manage.py shell < web.py      # Stage 1 pages: all 200, illegal move blocked
+python manage.py shell < verify2.py  # Stage 2: 53/53
+python manage.py import_csv --kind contacts --file samples/SYNTHETIC_contacts.csv ...  # 2 valid, 1 quarantined
+```
+
+**Stage 2 checks covered:** import blocked before data gate; non-CSV, oversize and missing-column files refused; preview writes nothing; bad amount, formula cell and in-file duplicate invoices quarantined; ID-number column dropped and not stored; operator cannot commit imports; only valid rows written; no double commit; re-import never overwrites and flags conflicting amount; reconciliation routes conflict, missing contact and dispute to exceptions; drafting blocked for unapproved template, not-yet-due and exception items; operator can draft but not approve; threatening language and disallowed template fields rejected; approved templates frozen; send recorded only after approval and human execution; only approver can verify payment; escalation pauses and revokes the draft; report counts only client-verified payments; imported contacts start with permission UNKNOWN; discard clears data; re-import creates no duplicate contacts; template approvals approver-only; readiness flags missing items; new pages load; admin upload and escalate form work.
+
+**Fixes during verification:** SOP approval failed when no owner was set; approver now becomes owner by default.
+
+**Design choice to review:** when the same invoice number appears twice in one file, both rows are quarantined rather than guessing which is right.
+
+**Not verified:** Windows run, real browser walk-through by a human, restore from backup.
+
+## Next: Stage 3 (bounded agents), proposed
+Provider-neutral agent task interface in manual/mock mode; structured result contract (sources, facts, assumptions, confidence, risk flags, approval required); agent drafts land in the review queue; prompt-injection handling for imported text. No model provider until Derrick approves one (D-005).

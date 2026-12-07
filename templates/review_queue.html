@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block title %}FLOWBIZ review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+<p>Drafts and decisions waiting for a human. Approving here never sends anything. <a href="{% url 'dashboard' %}">Dashboard</a></p>
+<style>.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px;margin-bottom:16px}pre{white-space:pre-wrap;background:var(--darkened-bg);padding:8px}</style>
+<div class="fb-card"><h2>Outbound drafts awaiting approval ({{ approvals|length }})</h2>
+{% for a in approvals %}<div><strong>{{ a.action_type }}</strong> to {{ a.recipient }} via {{ a.get_channel_display }}{% if a.client %} for {{ a.client }}{% endif %}. Expires {{ a.expires_at|date:"D j M H:i" }}. {% if a.requested_by_agent_role %}Drafted by agent: {{ a.requested_by_agent_role }}.{% endif %}
+<pre>{{ a.payload }}</pre><a href="{% url 'admin:core_approvalrequest_changelist' %}?status__exact=requested">Decide</a></div>{% empty %}<p>None</p>{% endfor %}</div>
+<div class="fb-card"><h2>Receivables needing a human ({{ receivable_exceptions|length }})</h2><ul>{% for r in receivable_exceptions %}<li><a href="{% url 'admin:receivables_receivableitem_change' r.pk %}">{{ r }}</a> {{ r.flags|join:", " }} {{ r.get_escalation_display }}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Imports waiting for review ({{ imports|length }})</h2><ul>{% for b in imports %}<li><a href="{% url 'admin:imports_importbatch_change' b.pk %}">{{ b }}</a>: {{ b.valid_rows }} valid, {{ b.quarantined_rows }} quarantined</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>SOP and template drafts ({{ knowledge_drafts|length }})</h2><ul>{% for k in knowledge_drafts %}<li><a href="{% url 'admin:knowledge_knowledgeitem_change' k.pk %}">{{ k }}</a>{% if k.drafted_by_agent %} (agent draft){% endif %}</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Workflow template drafts ({{ template_drafts|length }})</h2><ul>{% for t in template_drafts %}<li><a href="{% url 'admin:delivery_workflowtemplate_change' t.pk %}">{{ t }}</a> ({{ t.service }})</li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+<div class="fb-card"><h2>Report drafts ({{ report_drafts|length }})</h2><ul>{% for r in report_drafts %}<li><a href="{% url 'admin:reports_report_change' r.pk %}">{{ r }}</a></li>{% empty %}<li>None</li>{% endfor %}</ul></div>
+{% endblock %}

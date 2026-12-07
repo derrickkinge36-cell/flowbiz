@@ -1,0 +1,9 @@
+Invoice No,Customer Name,Customer Contact,Amount Due,Currency,Invoice Date,Due Date,Status,National ID
+SYN-001,[SYNTHETIC] Alpha Traders,alpha@example.com,"12,500.00",KES,2026-09-01,2026-10-01,open,NOT-REAL-1
+SYN-002,[SYNTHETIC] Beta Stores,beta@example.com,4800,KES,2026-10-05,2026-11-05,open,NOT-REAL-2
+SYN-003,[SYNTHETIC] Gamma Ltd,,3000,KES,2026-08-10,2026-09-10,open,
+SYN-004,[SYNTHETIC] Delta Hardware,delta@example.com,7200,KES,2026-10-20,2026-11-20,disputed,
+SYN-005,[SYNTHETIC] Epsilon Salon,epsilon@example.com,1500,KES,2026-11-01,2026-12-31,open,
+SYN-006,[SYNTHETIC] Zeta Foods,zeta@example.com,abc,KES,2026-09-15,2026-10-15,open,
+SYN-007,=HYPERLINK("http://example.com"),x@example.com,100,KES,2026-09-15,2026-10-15,open,
+SYN-002,[SYNTHETIC] Beta Stores duplicate row,beta@example.com,4800,KES,2026-10-05,2026-11-05,open,

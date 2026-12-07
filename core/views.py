@@ -30,3 +30,23 @@ def dashboard(request):
         "sops_due_review": KnowledgeItem.objects.filter(status="approved", review_date__lte=today + timedelta(days=14)),
     }
     return render(request, "dashboard.html", ctx)
+
+
+@login_required
+def review_queue(request):
+    """Everything waiting for a human decision, in one place."""
+    from delivery.models import WorkflowTemplate
+    from imports.models import ImportBatch
+    from receivables.models import ReceivableItem
+    from reports.models import Report
+    ctx = {
+        "approvals": ApprovalRequest.objects.filter(status="requested").select_related("client__organisation"),
+        "knowledge_drafts": KnowledgeItem.objects.filter(status="draft"),
+        "template_drafts": WorkflowTemplate.objects.filter(status="draft").select_related("service"),
+        "report_drafts": Report.objects.filter(status="draft")[:20],
+        "imports": ImportBatch.objects.filter(status="preview"),
+        "receivable_exceptions": ReceivableItem.objects.filter(status__in=["exception", "paused", "client_says_paid"]).select_related("client__organisation"),
+    }
+    for a in ctx["approvals"]:
+        a.refresh_expiry()
+    return render(request, "review_queue.html", ctx)

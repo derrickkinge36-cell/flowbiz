@@ -10,7 +10,7 @@ Founder and final decision-maker: Derrick.
 
 ## Status
 
-Stage 1 (Foundation) built and manually verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+Stage 1 (Foundation) and Stage 2 (Pilot workflows) built and verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## Prerequisites (Windows)
 
@@ -33,7 +33,7 @@ copy .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(50))"   # paste result as FLOWBIZ_SECRET_KEY in .env
 python manage.py migrate
 python manage.py setup_roles
-python manage.py seed_services
+python manage.py seed_services          # services, DRAFT workflows, starter DRAFT SOPs and templates
 python manage.py createsuperuser       # your own login; use a long password
 ```
 
@@ -67,6 +67,14 @@ Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ f
 | Approve an outbound message | Admin > Core > Approval requests > "Approve / reject / revoke / record human send" |
 | Weekly report draft | `python manage.py weekly_report --out report.md` or `--client "<organisation name>"` |
 | Export to CSV | Any list > tick rows > "Export selected to CSV (formula-safe)" |
+| Everything waiting on you | http://127.0.0.1:8000/review/ |
+| Import a CSV | Admin > Imports > "Upload CSV for preview", check rows, then "Commit VALID rows". Or `python manage.py import_csv --kind receivables --client "<name>" --file x.csv --username <you>` |
+| Receivables | Admin > Receivables: Reconcile, Draft reminder for approval, Escalate and pause, Record sent / client says paid / verified |
+| Receivables report | `python manage.py receivables_report --client "<name>" --out ageing.md` |
+| Approve SOPs, message templates, workflows | Admin > Knowledge items or Workflow templates > tick > "Approve..." |
+| Pilot readiness | Admin > Clients > open the client |
+
+Sample synthetic files to try the import: `samples/SYNTHETIC_receivables.csv` (has deliberate bad rows) and `samples/SYNTHETIC_contacts.csv`.
 
 ## Data location
 
@@ -94,9 +102,10 @@ Restore: stop the server, copy the chosen backup over `data/flowbiz.sqlite3`, st
 - [Roles and agent permissions](docs/AGENT_PERMISSIONS.md)
 - [Security and privacy](docs/SECURITY_PRIVACY.md)
 - [Integrations and deployment](docs/INTEGRATIONS_AND_DEPLOYMENT.md)
+- [Pilot readiness checklist](docs/PILOT_CHECKLIST.md)
 - [Product brief](docs/strategy/product-brief.md) and [registers](docs/registers/)
 - [Build log](docs/BUILD_LOG.md)
 
 ## Not implemented yet
 
-Agent task interface and review queue (Stage 3), receivables staging and CSV import with quarantine (Stage 2), approved SOP and template content, client report sending (always manual), any external integration, any deployment.
+Agent task interface and agent drafting (Stage 3), approved wording for SOPs and message templates (starter drafts only), incident and deletion workflow records, client report sending (always manual), any external integration, any deployment.

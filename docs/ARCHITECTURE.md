@@ -22,6 +22,8 @@ Rules live in model methods, not the UI, so every path (admin, shell, future API
 | delivery | Service, WorkflowTemplate, TemplateStep, Project, Task, WorkException |
 | knowledge | KnowledgeItem (global SOP / template / client knowledge, versioned), Decision |
 | reports | MetricDefinition, MetricObservation (actual / estimate / not measured), Report |
+| imports | ImportBatch, StagedRow (CSV preview and quarantine) |
+| receivables | ReceivableItem (clerical copy of client records, not a ledger) |
 
 Times are stored in UTC and shown in Africa/Nairobi. Every record has a data class (public, internal, confidential, personal, sensitive). Contacts are always personal.
 
@@ -55,6 +57,26 @@ requested -> approved | rejected | expired
 approved -> revoked | expired | executed_by_human
 ```
 Bound to action type, exact payload, recipient, channel, client, scope note and expiry via a SHA-256 hash. Any edit to a bound field after approval sends it back to `requested`. Expired requests cannot be approved or executed. Rejecting or revoking needs a reason.
+
+### CSV import
+```
+upload -> preview (rows valid or quarantined, unknown columns dropped) -> committed | discarded
+```
+Limits: .csv only, 2 MB, 5,000 rows. Quarantine reasons: missing required value, bad number/date/email, formula-like cell, duplicate invoice in the same file. Commit needs approver permission, writes valid rows only, and never overwrites existing records. A re-imported invoice with a different amount is flagged `conflicting_amount`, not changed. Discarding clears staged data. Receivables imports are blocked until the client passes the data/access gate.
+
+### Receivable item
+```
+staged -> reconciled_ok | exception
+reconciled_ok -> reminder_drafted -> sent_by_human -> client_says_paid -> verified_paid_by_client -> closed
+any working state -> paused (escalation)
+```
+Reconcile only adds flags. Blocking flags: missing due date, missing contact, non-positive amount, conflicting amount, client says paid/disputed/unclear. A reminder can only be drafted for a reconciled, overdue item with no escalation, from an approved receivables template, and it must pass the prohibited-language check (no legal threats, CRB, penalties, final demands and so on). Templates may only use: debtor_name, invoice_ref, amount, currency, due_date, business_name. Escalation (dispute, hardship, wrong or deceased recipient, legal representation, complaint, threat, mismatch, opt-out, sensitive) pauses the item and revokes any pending draft. Verified payment needs approver permission and is the only payment the report counts.
+
+### SOPs, templates, workflow templates
+```
+draft -> approved -> retired (when a newer version is approved)
+```
+Approver only. Approved content is frozen; changes create a new draft version.
 
 ### Planned (Stage 3 and later)
 Agent task: queued -> running -> draft_ready | needs_information | blocked -> review -> accepted | rejected -> archived (agents cannot accept). Incident/deletion: received -> contained -> assessed -> human decision -> action recorded -> closed.

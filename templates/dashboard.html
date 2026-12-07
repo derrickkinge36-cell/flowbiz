@@ -2,7 +2,7 @@
 {% block title %}FLOWBIZ dashboard{% endblock %}
 {% block content %}
 <h1>Today, {{ today|date:"D j M Y" }}</h1>
-<p>Everything here is internal. Nothing is sent from this app. <a href="{% url 'admin:index' %}">Go to records</a></p>
+<p>Everything here is internal. Nothing is sent from this app. <a href="{% url 'review_queue' %}">Review queue</a> · <a href="{% url 'admin:index' %}">Records</a></p>
 {% load static %}
 <style>.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.fb-card{border:1px solid var(--hairline-color);padding:12px;border-radius:6px}.fb-card h2{margin-top:0}</style>
 <div class="fb-grid">

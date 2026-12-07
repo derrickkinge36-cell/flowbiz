@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>The file is checked and staged. Nothing is written to records until you review the preview and commit. Bad rows are quarantined. Existing records are never overwritten. Columns not in the schema are dropped.</p>
+<p>Contacts columns: organisation (required), sector, location, full_name, role, email, phone, how_found.<br>
+Receivables columns: invoice_ref, debtor_name, amount (required), debtor_contact, currency, issue_date, due_date, status (open/part_paid/paid/disputed/unknown).</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Stage for preview"></form>
+{% endblock %}

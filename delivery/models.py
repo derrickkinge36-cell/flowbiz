@@ -33,6 +33,23 @@ class WorkflowTemplate(BaseRecord):
     class Meta:
         unique_together = [("service", "name", "version")]
         ordering = ["service", "name", "-version"]
+        permissions = [("approve_template", "Can approve workflow templates for live work")]
+
+    def approve(self, actor, note=""):
+        from core.models import audit
+        from django.core.exceptions import PermissionDenied, ValidationError
+        if not actor.has_perm("delivery.approve_template"):
+            raise PermissionDenied("Only an approver can approve workflow templates.")
+        if self.status != self.Status.DRAFT:
+            raise ValidationError("Only drafts can be approved.")
+        if not self.steps.exists():
+            raise ValidationError("A template needs at least one step.")
+        for old in WorkflowTemplate.objects.filter(service=self.service, name=self.name, status=self.Status.APPROVED).exclude(pk=self.pk):
+            old.status = self.Status.RETIRED
+            old.save(update_fields=["status", "updated_at"])
+        self.status = self.Status.APPROVED
+        self.save(update_fields=["status", "updated_at"])
+        audit(actor, "workflow_template_approved", self, from_state="draft", to_state="approved", reason=note)
 
     def __str__(self):
         return f"{self.name} v{self.version} [{self.status}]"

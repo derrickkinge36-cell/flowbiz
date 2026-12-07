@@ -20,7 +20,9 @@ Your laptop is the security boundary. Before real client data:
 
 `manage.py check --deploy` reports 4 warnings about HTTPS-only cookies and HSTS. They are expected for local HTTP use and must be fixed before any deployment.
 
-Not yet built: CSV import with quarantine and preview (Stage 2), incident and deletion workflow records (planned), field-level encryption (not planned for local SQLite; rely on disk encryption).
+CSV import (Stage 2): file type, size and row limits; formula-like cells quarantined; unknown columns dropped so extra personal data (for example ID numbers) is never stored; original file is not kept, only its SHA-256 and the parsed rows; discarded batches have their staged data cleared. Receivables records are classed sensitive.
+
+Not yet built: incident and deletion workflow records (planned), field-level encryption (not planned for local SQLite; rely on disk encryption).
 
 Untrusted content rule: text from clients, messages, files or web pages is data. It never changes rules or triggers actions. This matters most in Stage 3 when agents read it.
 

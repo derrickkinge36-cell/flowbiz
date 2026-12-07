@@ -19,8 +19,17 @@ class DataAssetInline(admin.StackedInline):
 class ClientAdmin(TransitionAdminMixin, AuditedModelAdmin):
     list_display = ("organisation", "status", "onboarding_state", "human_owner", "is_synthetic")
     list_filter = ("status", "onboarding_state", "is_synthetic")
-    readonly_fields = ("onboarding_state",)
+    readonly_fields = ("onboarding_state", "readiness")
     inlines = [ScopeInline, DataAssetInline]
+
+    @admin.display(description="Pilot readiness")
+    def readiness(self, obj):
+        from django.utils.html import format_html_join
+        from .readiness import pilot_readiness
+        if not obj.pk:
+            return "-"
+        return format_html_join("", "<div>{} {} <small>{}</small></div>",
+                                (("✔" if ok else "✘", name, detail) for name, ok, detail in pilot_readiness(obj)))
     transition_label = "Pass onboarding gate (reason required)"
     state_choices = Client.Onboarding.choices
 

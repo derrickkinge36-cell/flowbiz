@@ -3,6 +3,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from delivery.models import Service, TemplateStep, WorkflowTemplate
+from knowledge.models import KnowledgeItem
 
 SERVICES = [
     ("whatsapp-conversion", "WhatsApp Revenue Conversion Systems", False,
@@ -50,6 +51,25 @@ SERVICES = [
 ]
 
 
+DRAFT_KNOWLEDGE = [
+    ("receivables-reminder-neutral", "Receivables: neutral first reminder", "receivables-admin", "template",
+     "Hello {debtor_name}, this is a friendly note from {business_name}. Our records show invoice {invoice_ref} "
+     "for {currency} {amount} was due on {due_date}. If you have already paid, thank you, and please ignore this message. "
+     "If anything on the invoice looks wrong, just reply and we will check it."),
+    ("whatsapp-missed-enquiry-followup", "WhatsApp: follow-up after an unanswered enquiry", "whatsapp-conversion", "template",
+     "Hello, thank you for contacting [business]. Sorry we missed your message earlier. Are you still looking for help with [item]? "
+     "Reply STOP if you would prefer not to hear from us."),
+    ("sop-human-send", "SOP: how a human sends an approved message", None, "sop",
+     "1. Open the approval request in the review queue.\n2. Check recipient, channel and exact text.\n3. Approve only if all three are right.\n"
+     "4. Copy the text and send it yourself from the client-approved account.\n5. Back in FLOWBIZ, record the human send.\n"
+     "6. If anything changes before sending, edit the request. It returns to 'requested' and needs a fresh approval."),
+    ("sop-receivables-escalation", "SOP: receivables escalation", "receivables-admin", "sop",
+     "Pause contact and escalate to Derrick and the client approver for: dispute, hardship, wrong or deceased recipient, "
+     "legal representation, complaint, threat, data mismatch, opt-out or any sensitive case. Never negotiate, threaten, "
+     "or contact third parties. Record the category and a factual note."),
+]
+
+
 class Command(BaseCommand):
     help = "Seed services and draft workflow templates."
 
@@ -62,4 +82,9 @@ class Command(BaseCommand):
             if created:
                 for i, (title, needs_approval, day) in enumerate(steps, start=1):
                     TemplateStep.objects.create(template=tpl, order=i, title=title, requires_approval=needs_approval, days_from_start=day)
+        for key, title, svc_code, kind, body in DRAFT_KNOWLEDGE:
+            if not KnowledgeItem.objects.filter(key=key, client__isnull=True).exists():
+                KnowledgeItem.objects.create(key=key, title=title, kind=kind, body=body, status="draft",
+                                             service=Service.objects.get(code=svc_code) if svc_code else None,
+                                             change_note="Starter draft from master brief. Review wording before approving.")
         self.stdout.write(self.style.SUCCESS("Services and draft templates ready. Templates are DRAFT until Derrick approves."))

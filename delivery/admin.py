@@ -16,11 +16,24 @@ class StepInline(admin.StackedInline):
     extra = 0
 
 
+@admin.action(description="Approve selected templates for live work")
+def approve_templates(modeladmin, request, queryset):
+    from django.core.exceptions import PermissionDenied
+    for t in queryset:
+        try:
+            t.approve(request.user)
+            modeladmin.message_user(request, f"Approved {t}", messages.SUCCESS)
+        except (ValidationError, PermissionDenied) as exc:
+            modeladmin.message_user(request, f"{t}: {exc}", messages.ERROR)
+
+
 @admin.register(WorkflowTemplate)
 class WorkflowTemplateAdmin(AuditedModelAdmin):
     list_display = ("name", "service", "version", "status")
     list_filter = ("service", "status")
+    readonly_fields = ("status",)
     inlines = [StepInline]
+    actions = AuditedModelAdmin.actions + [approve_templates]
 
 
 class TaskInline(admin.TabularInline):

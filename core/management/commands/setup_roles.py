@@ -2,9 +2,10 @@
 from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand
 
-APPS = ["core", "crm", "clients", "delivery", "knowledge", "reports"]
+APPS = ["core", "crm", "clients", "delivery", "knowledge", "reports", "receivables", "imports"]
 APPROVER_PERMS = ["core.decide_approval", "core.record_execution", "crm.approve_contact", "crm.approve_proposal",
-                  "clients.approve_onboarding_gate", "delivery.pass_review_gate", "knowledge.approve_knowledge"]
+                  "clients.approve_onboarding_gate", "delivery.pass_review_gate", "knowledge.approve_knowledge",
+                  "delivery.approve_template", "receivables.verify_paid", "receivables.draft_reminder", "imports.commit_import"]
 
 
 def perms(app_labels, actions):
@@ -25,6 +26,8 @@ class Command(BaseCommand):
         # Founder: view/add/change everything + approvals. No delete (use admin superuser deliberately).
         founder.permissions.set(perms(APPS, {"view", "add", "change"}) + approver)
         # Operator: prepare work, cannot approve, cannot delete, cannot edit audit trail.
-        operator.permissions.set([p for p in perms(APPS, {"view", "add", "change"}) if p.content_type.model != "auditevent"])
+        # Operators may also draft reminders (drafts still need Founder approval).
+        operator.permissions.set([p for p in perms(APPS, {"view", "add", "change"}) if p.content_type.model != "auditevent"]
+                                 + [Permission.objects.get(content_type__app_label="receivables", codename="draft_reminder")])
         viewer.permissions.set(perms(APPS, {"view"}))
         self.stdout.write(self.style.SUCCESS("Roles ready: Founder, Operator, Viewer."))

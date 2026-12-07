@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     "delivery",
     "knowledge",
     "reports",
+    "receivables",
+    "imports",
 ]
 
 MIDDLEWARE = [
