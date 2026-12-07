@@ -10,7 +10,7 @@ Founder and final decision-maker: Derrick.
 
 ## Status
 
-Stages 1 to 3 (Foundation, Pilot workflows, Bounded assistants) built and verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+Stages 1-3, the Infrastructure Completion Plan (phases 0-6) and the Full Business Readiness brief (phases A-I) are built and tested on Linux with synthetic data (7 Dec 2026). Windows: Plan Phase 1 checked on Derrick's PC; the later code still needs its Windows run. Start with the [Launch Book](docs/LAUNCH_BOOK.md); history in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## Prerequisites (Windows)
 
@@ -34,7 +34,8 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"   # paste result as
 python manage.py migrate
 python manage.py setup_roles
 python manage.py seed_services          # services, DRAFT workflows, starter DRAFT SOPs and templates
-python manage.py seed_service_packs     # DRAFT service packs for the four offers (never approves)
+python manage.py seed_service_packs     # service packs for the four offers (DRAFT; never approves)
+python manage.py seed_registers         # decisions, risks, hypotheses, Kenya readiness items (missing refs only)
 python manage.py createsuperuser       # your own login; use a long password
 ```
 
@@ -77,6 +78,13 @@ Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ f
 | Receivables report | `python manage.py receivables_report --client "<name>" --out ageing.md` |
 | Approve SOPs, message templates, workflows | Admin > Knowledge items or Workflow templates > tick > "Approve..." |
 | Pilot readiness | Admin > Clients > open the client |
+| Launch readiness (what is ready, draft, blocked) | http://127.0.0.1:8000/readiness/ |
+| Business library (playbooks, templates, checklists) | http://127.0.0.1:8000/library/ |
+| Meeting prep and proposal draft for a lead | Lead summary > "Meeting prep" / "Proposal draft" |
+| Pilot brief, weekly check-ins, pilot reports | Admin > Services > Pilot briefs (actions build weekly or end-of-pilot draft reports) |
+| Expenses for the accountant | Admin > Clients > Expenses; monthly summary on /billing/ |
+| Kenya readiness items | Admin > Governance > Compliance items (clearing needs a named professional and evidence) |
+| Pricing worksheet | docs/admin/FLOWBIZ_pricing_and_capacity_worksheet.xlsx |
 | Assistant drafts | Admin > Agents > Agent tasks > Add (pick task type, input records as JSON, provider manual or mock) > action "Run". Manual: copy the prompt, paste the JSON result back with "Paste manual result". Then "Review assistant draft". |
 
 Sample synthetic files to try the import: `samples/SYNTHETIC_receivables.csv` (has deliberate bad rows) and `samples/SYNTHETIC_contacts.csv`.
@@ -140,6 +148,8 @@ Keep at least one backup off the laptop (encrypted USB or approved cloud folder)
 
 ## Docs
 
+- [Launch Book](docs/LAUNCH_BOOK.md) and [readiness matrix](docs/READINESS_MATRIX.md)
+- Playbooks, sales toolkit, delivery, admin and Kenya readiness: docs/playbook, docs/services, docs/sales, docs/delivery, docs/admin, docs/readiness (also in the app at /library/)
 - [Architecture, data model, state diagrams](docs/ARCHITECTURE.md)
 - [Roles and agent permissions](docs/AGENT_PERMISSIONS.md)
 - [Security and privacy](docs/SECURITY_PRIVACY.md)
@@ -148,9 +158,9 @@ Keep at least one backup off the laptop (encrypted USB or approved cloud folder)
 - [Product brief](docs/strategy/product-brief.md) and [registers](docs/registers/)
 - [Build log](docs/BUILD_LOG.md)
 
-## Not implemented yet
+## Deliberately disabled
 
-Any real AI provider (manual and mock only), approved wording for SOPs and message templates (starter drafts only), incident and deletion workflow records, client report sending (always manual), any external integration, any deployment.
+Any real AI provider (manual and mock only), any sending or publishing, any external integration or account connection, payments, eTIMS invoicing, public deployment. Approved wording, prices and pilot terms do not exist until Derrick approves them. See the Launch Book.
 
 ## Prospect showcase (demo mode)
 

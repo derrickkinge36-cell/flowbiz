@@ -45,21 +45,34 @@ def list_docs():
     return out
 
 
-def _inline(text):
+def _link(m, base):
+    import posixpath
+    label, target = m.group(1), html.unescape(m.group(2))
+    if re.match(r"^https?://[^\s\"'<>]+$", target):
+        return f'<a href="{html.escape(target)}" rel="noopener noreferrer">{label}</a>'
+    if target.endswith(".md") and "://" not in target and not target.startswith("/"):
+        path = posixpath.normpath(posixpath.join(base, target))
+        if not path.startswith(".."):
+            return f'<a href="/library/{html.escape(path)}">{label}</a>'
+    return label
+
+
+def _inline(text, base=""):
     text = html.escape(text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: _link(m, base), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
     return text
 
 
-def render_markdown(md):
+def render_markdown(md, base=""):
     """Small, safe renderer (everything escaped): headings, lists, checkboxes, tables, code blocks, paragraphs."""
     out, para, in_list, in_code, table = [], [], None, False, []
 
     def flush():
         nonlocal para, in_list, table
         if para:
-            out.append("<p>" + " ".join(_inline(p) for p in para) + "</p>")
+            out.append("<p>" + " ".join(_inline(p, base) for p in para) + "</p>")
             para = []
         if in_list:
             out.append(f"</{in_list}>")
@@ -67,8 +80,8 @@ def render_markdown(md):
         if table:
             rows = [r for r in table if not re.match(r"^\|[\s:|-]+\|$", r)]
             cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
-            body = "".join("<tr>" + "".join(f"<td>{_inline(c)}</td>" for c in r) + "</tr>" for r in cells[1:])
-            head = "<tr>" + "".join(f"<th scope='col'>{_inline(c)}</th>" for c in cells[0]) + "</tr>" if cells else ""
+            body = "".join("<tr>" + "".join(f"<td>{_inline(c, base)}</td>" for c in r) + "</tr>" for r in cells[1:])
+            head = "<tr>" + "".join(f"<th scope='col'>{_inline(c, base)}</th>" for c in cells[0]) + "</tr>" if cells else ""
             out.append(f"<div class='fb-table'><table><thead>{head}</thead><tbody>{body}</tbody></table></div>")
             table = []
 
@@ -96,10 +109,10 @@ def render_markdown(md):
         if m:
             flush()
             n = len(m.group(1))
-            out.append(f"<h{n + 1}>{_inline(m.group(2))}</h{n + 1}>")
+            out.append(f"<h{n + 1}>{_inline(m.group(2), base)}</h{n + 1}>")
         elif lm:
             if para:
-                out.append("<p>" + " ".join(_inline(p) for p in para) + "</p>")
+                out.append("<p>" + " ".join(_inline(p, base) for p in para) + "</p>")
                 para = []
             tag = "ol" if re.match(r"^\d+\.", s) else "ul"
             if in_list != tag:
@@ -108,7 +121,7 @@ def render_markdown(md):
                 out.append(f"<{tag}>")
                 in_list = tag
             item = lm.group(1)
-            item = re.sub(r"^\[ \]\s*", "&#9744; ", _inline(item)) if item.startswith("[ ]") else _inline(item)
+            item = re.sub(r"^\[ \]\s*", "&#9744; ", _inline(item, base)) if item.startswith("[ ]") else _inline(item, base)
             item = item.replace("[x] ", "&#9745; ", 1)
             out.append(f"<li>{item}</li>")
         elif not s:
@@ -124,6 +137,11 @@ def render_markdown(md):
     return mark_safe("".join(out))
 
 
+def _base_of(path, root):
+    b = path.relative_to(root).parent.as_posix()
+    return "" if b == "." else b
+
+
 @login_required
 def library_index(request):
     return render(request, "workspace/library.html", {"sections": list_docs()})
@@ -136,4 +154,4 @@ def library_doc(request, rel):
     if root not in path.parents or path.suffix != ".md" or not path.is_file():
         raise Http404
     return render(request, "workspace/library_doc.html", {"title": doc_title(path), "status": doc_status(path), "rel": rel,
-                                                          "body": render_markdown(path.read_text(encoding="utf-8"))})
+                                                          "body": render_markdown(path.read_text(encoding="utf-8"), base=_base_of(path, root))})

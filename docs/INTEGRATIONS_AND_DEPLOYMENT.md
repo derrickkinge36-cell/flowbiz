@@ -1,5 +1,7 @@
 # Integrations and deployment
 
+Status: DRAFT
+
 ## Integrations
 
 None. Every workflow runs manually: Derrick copies an approved draft, sends it from the client-approved tool, then records execution on the approval request.
@@ -13,3 +15,24 @@ The assistant layer is provider-neutral (`agents/providers.py`). To add a real p
 ## Deployment
 
 Local only (D-008). Public deployment needs Derrick's explicit approval of a written plan covering: provider and region, domain and TLS, authentication, tested backup and restore, monitoring and logs, updates and rollback, cost, data terms, access owners, incident contact, retention and client notice.
+
+## Deployment plan template (NOT APPROVED, D-008)
+
+Fill this in only if Derrick wants hosting. Until he approves it in writing, the app stays on his laptop.
+
+| Item | To decide |
+|---|---|
+| Purpose (who uses it from where) | |
+| Host and region (data location, C-004) | |
+| Domain and TLS | |
+| Authentication (strong passwords, 2FA, who has accounts) | |
+| Backups (where, encrypted, how often, restore tested) | |
+| Logging and monitoring | |
+| Updates and rollback | |
+| Monthly cost | |
+| Data terms with the host; retention | |
+| Incident contact | |
+| Client notice (where their data is) | |
+| Settings to change | FLOWBIZ_DEBUG=false, HTTPS settings (the four `check --deploy` warnings), ALLOWED_HOSTS |
+
+The showcase must never be deployed with operational data. If it is ever hosted, it runs in demo mode on its own server with only the demo database.

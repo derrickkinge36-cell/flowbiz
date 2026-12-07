@@ -259,5 +259,15 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **98 tests, OK**.
 **Windows:** not yet run for this phase.
 
-## Next: Stage 4 (two paying pilots)
-Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.
+## Brief Phase I: Launch Book and readiness (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** docs/LAUNCH_BOOK.md (business, offer boundaries, prospect-to-proposal path, lifecycle and gates, pricing, admin and professional review, backup/restore/upgrade/rollback, permission matrix, data flow, assistant policy, founder week, approval queue of 14 open decisions, risks, deliberately disabled features, verification, file map, release notes). README updated (status, setup adds seed_registers, everyday-use rows, disabled features, docs). Deployment plan template added (NOT APPROVED). Readiness matrix gains an end-of-build status table. Library renders Markdown links (library-internal .md and http(s) only; anything else shown as text). Only Founders can mark a readiness item cleared or not applicable (admin refuses Operators).
+
+**Migrations:** none.
+**Linux:** `python manage.py test tests` -> **100 tests, OK**.
+**Windows:** pending: copy code to the PC, back up, migrate, run tests, restore to a copy.
+
+## Next
+Windows verification of everything after Plan Phase 1, then Derrick's open decisions (Launch Book section 12). Stage 4 (paying pilots) follows those decisions.
+
+Original note: not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

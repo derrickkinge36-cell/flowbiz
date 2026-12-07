@@ -42,6 +42,12 @@ class ComplianceItemAdmin(AuditedModelAdmin):
     list_filter = ("status", "blocks", "area")
     search_fields = ("ref", "question", "area")
 
+    def save_model(self, request, obj, form, change):
+        from django.core.exceptions import PermissionDenied
+        if obj.resolved and not request.user.has_perm("governance.decide_data_request"):
+            raise PermissionDenied("Only Derrick (Founder) can record an item as cleared or not applicable.")
+        super().save_model(request, obj, form, change)
+
     @admin.display(description="Affects")
     def workflows(self, obj):
         return ", ".join(obj.affected_workflows or [])

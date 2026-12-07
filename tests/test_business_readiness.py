@@ -69,6 +69,15 @@ class LibraryTests(FlowbizTestCase):
         for bad in ("/library/../manage.py", "/library/..%2F.env", "/library/playbook/missing.md", "/library/../README.md"):
             self.assertEqual(self.client.get(bad).status_code, 404, bad)
 
+    def test_links_resolve_inside_library_only(self):
+        out = render_markdown("[a](../playbook/01_STRATEGY.md) [b](https://example.com/x) [c](javascript:alert(1)) [d](../../etc/passwd.md)", base="sales")
+        self.assertIn('href="/library/playbook/01_STRATEGY.md"', out)
+        self.assertIn('href="https://example.com/x"', out)
+        self.assertNotIn('href="javascript', out)
+        self.assertNotIn("passwd", out)
+        self.client.force_login(self.founder)
+        self.assertContains(self.client.get("/library/LAUNCH_BOOK.md"), 'href="/library/playbook/01_STRATEGY.md"')
+
     def test_renderer_escapes_html(self):
         out = render_markdown("# T\n<script>alert(1)</script>\n| a | b |\n|---|---|\n| <b>x</b> | y |\n- [ ] task")
         self.assertNotIn("<script>", out)
@@ -132,3 +141,16 @@ class LaunchReadinessTests(FlowbizTestCase):
         self.assertContains(r, "Kenya readiness gates")
         self.assertContains(r, "C-001")
         self.assertContains(r, "https://www.kra.go.ke/services/service/16")
+
+
+class ComplianceAdminTests(FlowbizTestCase):
+    def test_operator_cannot_clear_readiness_item(self):
+        item = ComplianceItem.objects.create(ref="C-950", question="q", area="a", affected_workflows=["billing"])
+        url = f"/admin/governance/complianceitem/{item.pk}/change/"
+        data = {"ref": "C-950", "question": "q", "area": "a", "owner": "Derrick", "status": "cleared", "professional": "X (test)",
+                "evidence": "letter (test)", "affected_workflows": '["billing"]', "blocks": "on", "data_class": "internal"}
+        self.client.force_login(self.operator)
+        r = self.client.post(url, data)
+        self.assertEqual(r.status_code, 403)
+        item.refresh_from_db()
+        self.assertEqual(item.status, "unreviewed")

@@ -25,7 +25,9 @@ Rules live in model methods, not the UI, so every path (admin, shell, future API
 | imports | ImportBatch, StagedRow (CSV preview and quarantine) |
 | receivables | ReceivableItem (clerical copy of client records, not a ledger) |
 | agents | AgentTask, role registry, router, result contract, context builder, QA reviewer, manual/mock providers |
-| services | ServicePack (DRAFT until Derrick approves with a note), EnquirySample, ProspectAccount (outreach gates), ListingAudit (ownership required), ReviewItem (no incentives, urgent escalates) |
+| services | ServicePack (DRAFT / READY FOR DERRICK / NEEDS PROFESSIONAL REVIEW / APPROVED / RETIRED), EnquirySample, ProspectAccount (outreach gates), ListingAudit (ownership required), ReviewItem (no incentives, urgent escalates), PilotBrief (placeholder terms, gates, exit checklist), PilotCheckIn |
+| governance (additions) | ComplianceItem (Kenya readiness; gates real pilots), Experiment (hypotheses), SupportIssue |
+| clients (additions) | Expense (human-entered, no account numbers) |
 
 Times are stored in UTC and shown in Africa/Nairobi. Every record has a data class (public, internal, confidential, personal, sensitive). Contacts are always personal.
 

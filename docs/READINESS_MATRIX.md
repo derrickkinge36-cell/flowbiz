@@ -38,3 +38,19 @@ Re-baseline (7 Dec 2026, Linux sandbox): repo `derrickkinge36-cell/flowbiz` (pri
 | I | Launch book + in-app readiness view | NOT BUILT | to add |
 
 The approval queue for Derrick is kept in docs/LAUNCH_BOOK.md (section "Open decisions").
+
+## Status after the build (7 Dec 2026, end of session)
+
+| Brief phase | Status | Notes |
+|---|---|---|
+| A Re-baseline and reliability | BUILT on Linux; Windows PARTIAL | Windows run 1 passed environment, DB, backup, migrate-on-copy, roles, checks; 2 tests failed on file locks, fixed in code; Windows re-run of all later code pending |
+| B Playbook and cockpit | BUILT (content DRAFT) | docs/playbook, /library/, registers in app, home links |
+| C Productised services | BUILT (packs DRAFT / receivables NEEDS PROFESSIONAL REVIEW) | docs/services, five-level status |
+| D Acquisition toolkit | BUILT (content DRAFT) | docs/sales, meeting prep, proposal draft, DRAFT templates |
+| E Lifecycle and delivery | BUILT | lifecycle stepper, support issues, docs/delivery |
+| F Commercial and admin | BUILT (NEEDS PROFESSIONAL REVIEW) | worksheet, expenses, checklists |
+| G Kenya readiness | BUILT; every item open | /readiness/, gates enforced |
+| H Showcase, agents, pilot kit | BUILT | guided tour, provenance, pilot kit |
+| I Launch book and readiness view | BUILT (READY FOR DERRICK) | docs/LAUNCH_BOOK.md, /readiness/ |
+
+Nothing is marked READY that Derrick has not approved or that has not been verified. The open decisions are listed in the Launch Book, section 12.
