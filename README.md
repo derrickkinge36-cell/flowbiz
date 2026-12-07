@@ -1,1 +1,102 @@
-# flowbiz
+# FLOWBIZ operating system
+
+"better systems, better business"
+
+Internal, local-first workspace for FLOWBIZ: discovery CRM, pipeline, client onboarding with gates, delivery tasks from versioned templates, SOPs and decisions, approvals, audit trail and weekly report drafts.
+
+**Nothing in this app sends, publishes, charges or deploys.** It records work, enforces approval gates, and produces drafts. Derrick (or another authorised human) does every external action by hand and records it.
+
+Founder and final decision-maker: Derrick.
+
+## Status
+
+Stage 1 (Foundation) built and manually verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+
+## Prerequisites (Windows)
+
+- Python 3.12 or newer: https://www.python.org/downloads/ (tick "Add python.exe to PATH" during install)
+- Git (optional, for backups to GitHub): https://git-scm.com/download/win
+
+Check in PowerShell:
+
+```powershell
+python --version
+```
+
+## First-time setup (PowerShell, inside the FLOWBIZ folder)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+copy .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(50))"   # paste result as FLOWBIZ_SECRET_KEY in .env
+python manage.py migrate
+python manage.py setup_roles
+python manage.py seed_services
+python manage.py createsuperuser       # your own login; use a long password
+```
+
+Then in the admin (Users), add yourself to the **Founder** group so approval permissions are explicit.
+
+Optional demo data (clearly marked `[SYNTHETIC]`):
+
+```powershell
+python manage.py load_synthetic_demo --username <your-username>
+```
+
+Use a separate data folder for demo data if you want to keep it apart from real records (set `FLOWBIZ_DATA_DIR` in `.env`).
+
+## Run
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ for records. It only listens on your own machine.
+
+## Everyday use
+
+| Job | Where |
+|---|---|
+| Add a prospect, contact, source, interview, evidence | Admin > Crm |
+| Move a lead through the pipeline | Leads list > tick lead > action "Move pipeline stage" (reason required) |
+| Onboard a client | Admin > Clients > Client; add scope version and data assets, then "Pass onboarding gate" |
+| Start delivery | Admin > Delivery > Project (pick template) > action "Create tasks from template" |
+| Approve an outbound message | Admin > Core > Approval requests > "Approve / reject / revoke / record human send" |
+| Weekly report draft | `python manage.py weekly_report --out report.md` or `--client "<organisation name>"` |
+| Export to CSV | Any list > tick rows > "Export selected to CSV (formula-safe)" |
+
+## Data location
+
+SQLite database at `data/flowbiz.sqlite3` (or `FLOWBIZ_DATA_DIR`). The `data/` folder is git-ignored and must never be committed.
+
+## Backup and restore
+
+```powershell
+python manage.py backup_db                         # writes data/backups/flowbiz-YYYYMMDD-HHMMSS.sqlite3 and checks integrity
+python manage.py backup_db --dest "D:\FLOWBIZ-backups"
+```
+
+Restore: stop the server, copy the chosen backup over `data/flowbiz.sqlite3`, start the server. Test a restore once before the first pilot. Keep at least one backup off the laptop (encrypted USB or approved cloud folder).
+
+## Troubleshooting
+
+- `FLOWBIZ_SECRET_KEY is not set`: create `.env` from `.env.example` and set the key.
+- `python` not found: reinstall Python with "Add to PATH" ticked, or use `py` instead of `python`.
+- PowerShell refuses to activate the venv: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+- "Not allowed: X -> Y": the state machine refused an illegal move. The message lists allowed moves.
+
+## Docs
+
+- [Architecture, data model, state diagrams](docs/ARCHITECTURE.md)
+- [Roles and agent permissions](docs/AGENT_PERMISSIONS.md)
+- [Security and privacy](docs/SECURITY_PRIVACY.md)
+- [Integrations and deployment](docs/INTEGRATIONS_AND_DEPLOYMENT.md)
+- [Product brief](docs/strategy/product-brief.md) and [registers](docs/registers/)
+- [Build log](docs/BUILD_LOG.md)
+
+## Not implemented yet
+
+Agent task interface and review queue (Stage 3), receivables staging and CSV import with quarantine (Stage 2), approved SOP and template content, client report sending (always manual), any external integration, any deployment.
