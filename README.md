@@ -10,7 +10,7 @@ Founder and final decision-maker: Derrick.
 
 ## Status
 
-Stage 1 (Foundation) and Stage 2 (Pilot workflows) built and verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+Stages 1 to 3 (Foundation, Pilot workflows, Bounded assistants) built and verified with synthetic data on 7 Dec 2026. See [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## Prerequisites (Windows)
 
@@ -73,6 +73,7 @@ Open http://127.0.0.1:8000/ for the dashboard and http://127.0.0.1:8000/admin/ f
 | Receivables report | `python manage.py receivables_report --client "<name>" --out ageing.md` |
 | Approve SOPs, message templates, workflows | Admin > Knowledge items or Workflow templates > tick > "Approve..." |
 | Pilot readiness | Admin > Clients > open the client |
+| Assistant drafts | Admin > Agents > Agent tasks > Add (pick task type, input records as JSON, provider manual or mock) > action "Run". Manual: copy the prompt, paste the JSON result back with "Paste manual result". Then "Review assistant draft". |
 
 Sample synthetic files to try the import: `samples/SYNTHETIC_receivables.csv` (has deliberate bad rows) and `samples/SYNTHETIC_contacts.csv`.
 
@@ -108,4 +109,4 @@ Restore: stop the server, copy the chosen backup over `data/flowbiz.sqlite3`, st
 
 ## Not implemented yet
 
-Agent task interface and agent drafting (Stage 3), approved wording for SOPs and message templates (starter drafts only), incident and deletion workflow records, client report sending (always manual), any external integration, any deployment.
+Any real AI provider (manual and mock only), approved wording for SOPs and message templates (starter drafts only), incident and deletion workflow records, client report sending (always manual), any external integration, any deployment.

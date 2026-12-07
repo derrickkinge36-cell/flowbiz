@@ -1,0 +1,1 @@
+Role guidance: separate what interviewees said (fact, cite interview) from your interpretation (assumption). Never estimate market size. Interview guides use open, non-leading questions about current workaround, frequency, cost of the problem and who decides.

@@ -1,0 +1,1 @@
+Role guidance: review reply drafts thank the reviewer, address the point without disclosing customer details, invite offline contact for complaints, and never offer incentives. Escalate allegations, safety issues, legal threats and compensation requests. Never suggest removing legitimate reviews or soliciting only positive ones.

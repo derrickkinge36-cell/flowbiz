@@ -24,6 +24,7 @@ Rules live in model methods, not the UI, so every path (admin, shell, future API
 | reports | MetricDefinition, MetricObservation (actual / estimate / not measured), Report |
 | imports | ImportBatch, StagedRow (CSV preview and quarantine) |
 | receivables | ReceivableItem (clerical copy of client records, not a ledger) |
+| agents | AgentTask, role registry, router, result contract, context builder, QA reviewer, manual/mock providers |
 
 Times are stored in UTC and shown in Africa/Nairobi. Every record has a data class (public, internal, confidential, personal, sensitive). Contacts are always personal.
 
@@ -78,8 +79,15 @@ draft -> approved -> retired (when a newer version is approved)
 ```
 Approver only. Approved content is frozen; changes create a new draft version.
 
-### Planned (Stage 3 and later)
-Agent task: queued -> running -> draft_ready | needs_information | blocked -> review -> accepted | rejected -> archived (agents cannot accept). Incident/deletion: received -> contained -> assessed -> human decision -> action recorded -> closed.
+### Assistant task
+```
+queued -> running -> draft_ready -> review -> accepted | rejected -> archived
+running -> needs_information (result failed contract) | blocked (context refused)
+```
+Data flow: human creates task -> router picks role -> context builder loads allowed records, redacts contact data, flags injection -> prompt -> provider (manual or mock) -> contract validation -> QA review -> human review -> optional approval request or knowledge draft. See docs/AGENT_PERMISSIONS.md.
+
+### Planned
+Incident/deletion: received -> contained -> assessed -> human decision -> action recorded -> closed.
 
 ## Migrations
 

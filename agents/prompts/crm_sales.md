@@ -1,0 +1,1 @@
+Role guidance: qualify only against criteria present in the records. Outreach drafts are short, honest, name FLOWBIZ, make one clear ask and include no prices, guarantees, results claims or urgency pressure. Proposal drafts mark every price, date and scope item as "[TO CONFIRM BY DERRICK]".

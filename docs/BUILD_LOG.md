@@ -79,5 +79,28 @@ python manage.py import_csv --kind contacts --file samples/SYNTHETIC_contacts.cs
 
 **Not verified:** Windows run, real browser walk-through by a human, restore from backup.
 
-## Next: Stage 3 (bounded agents), proposed
-Provider-neutral agent task interface in manual/mock mode; structured result contract (sources, facts, assumptions, confidence, risk flags, approval required); agent drafts land in the review queue; prompt-injection handling for imported text. No model provider until Derrick approves one (D-005).
+## Stage 3: Bounded assistants (7 Dec 2026): BUILT, MANUALLY VERIFIED WITH SYNTHETIC DATA
+
+**Target:** useful drafts on approved or synthetic input, with no prohibited execution. No real model.
+
+**Built:** `agents` app with 10 roles and a task router; AgentTask state machine (human-only accept/reject); minimal context builder with redaction and prompt-injection flags; prompt templates per role (`agents/prompts/`); JSON result contract validator; deterministic Quality and Risk reviewer; manual and mock providers only, others refused; accepted outbound drafts become `requested` approval requests tagged with the role; accepted template/SOP drafts become agent-flagged knowledge drafts; admin actions (run, paste manual result, review, create approval request); assistant items in the review queue; new Founder permission `review_agent_task`.
+
+**Commands run (Linux sandbox, Python 3.13, Django 5.2.20, fresh DB):**
+```
+python manage.py makemigrations agents   # agents 0001
+python manage.py check                   # 0 issues
+python manage.py shell < verify.py       # Stage 1 regression: 29/29
+python manage.py shell < verify2.py      # Stage 2 regression: 53/53
+python manage.py shell < verify3.py      # Stage 3: 40/40
+```
+
+**Stage 3 checks covered:** routing; unknown task types and providers refused; mock run reaches review; outbound draft requires approval flag; QA routes it to human review; prompt wraps records as data; operator cannot accept; QA-flagged accept needs a note; accepted draft becomes a requested approval that still cannot execute unapproved; forbidden record type blocks the task; manual mode waits for a pasted result; phone, email and debtor contact redacted; invalid JSON, unsourced facts, foreign IDs, unflagged send, wrong role, bad confidence, extra keys and disallowed draft kinds rejected; guarantee and percentage claims caught; injection text flagged and forces review; receivables summary cites records; internal summaries cannot become outbound approvals; agent drafts become flagged knowledge drafts; tasks cannot skip to accepted; audit populated; admin pages and forms work.
+
+**Fix during verification:** strengthened the redaction check to use an item that has a contact (the first version could pass trivially).
+
+**Known limits:** redaction is pattern-based and can miss unusual formats; injection detection is a keyword list, not a guarantee. Human review remains the control. The mock provider only has logic for receivables, CRM drafts and founder summaries.
+
+**Not verified:** Windows run, human browser walk-through, restore from backup.
+
+## Next: Stage 4 (two paying pilots)
+Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

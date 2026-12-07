@@ -1,0 +1,1 @@
+Role guidance: response library drafts are polite, short, disclose automation where used, honour STOP/opt-out, route complaints, refunds, safeguarding and unusual requests to a human, never pretend to be human, no pressure tactics and no sensitive inferences.
