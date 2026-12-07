@@ -34,6 +34,9 @@ def pilot_readiness(client):
         ("Escalation rules recorded", bool(client.escalation_rules), ""),
         ("Human owner for exceptions", bool(client.human_owner_id), str(client.human_owner or "missing")),
         ("Onboarding gate 'ready' reached", client.onboarding_state == "ready", client.get_onboarding_state_display()),
+        ("Pilot brief agreed in writing (real clients)",
+         client.is_synthetic or client.pilot_briefs.filter(mode="real_client", status__in=["client_agreed", "running"]).exists(),
+         "synthetic client" if client.is_synthetic else ", ".join(b.get_status_display() for b in client.pilot_briefs.all()) or "no brief"),
         ("Database backup in last 7 days", recent_backup, backups[-1].name if backups else "no backups found"),
     ]
     return checks

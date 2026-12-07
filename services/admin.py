@@ -5,7 +5,10 @@ from django.template.response import TemplateResponse
 
 from core.admin_tools import AuditedModelAdmin, TransitionAdminMixin
 
-from .models import EnquirySample, ListingAudit, ProspectAccount, ReviewItem, ServicePack
+from django.utils.html import format_html_join
+
+from .models import EnquirySample, ListingAudit, PilotBrief, PilotCheckIn, ProspectAccount, ReviewItem, ServicePack
+from .pilot import build_pilot_report
 
 
 class NoteForm(forms.Form):
@@ -70,3 +73,55 @@ class ReviewItemAdmin(AuditedModelAdmin):
     list_display = ("client", "received_on", "rating", "theme", "urgent", "status")
     list_filter = ("client", "theme", "urgent", "status")
     readonly_fields = ("status", "approval")
+
+
+class PilotCheckInInline(admin.TabularInline):
+    model = PilotCheckIn
+    extra = 1
+    fields = ("week_ending", "delivery_hours", "client_feedback", "issues", "is_synthetic")
+
+
+def _report_action(final):
+    @admin.action(description="Build end-of-pilot report (draft)" if final else "Build pilot weekly report (draft)")
+    def act(modeladmin, request, queryset):
+        for b in queryset:
+            r = build_pilot_report(b, request.user, final=final)
+            modeladmin.message_user(request, f"Draft report created for {b.client}: Reports > {r}", messages.SUCCESS)
+    act.__name__ = "build_end_report" if final else "build_weekly_pilot_report"
+    return act
+
+
+@admin.register(PilotBrief)
+class PilotBriefAdmin(TransitionAdminMixin, AuditedModelAdmin):
+    list_display = ("client", "service", "mode", "status", "price_status", "counsel_review", "exit_decision")
+    list_filter = ("mode", "status", "price_status", "service")
+    readonly_fields = ("status", "open_placeholders", "exit_checklist_view", "approved_by", "approved_at", "terms_hash")
+    inlines = [PilotCheckInInline]
+    state_choices = PilotBrief.Status.choices
+    transition_label = "Move pilot brief (reason required)"
+    actions = AuditedModelAdmin.actions + [_report_action(False), _report_action(True)]
+    fieldsets = (
+        ("Pilot", {"fields": ("client", "service", "service_pack", "mode", "status", "open_placeholders")}),
+        ("Problem and scope", {"fields": ("problem", "scope_summary", "included_work", "excluded_work")}),
+        ("Terms (placeholders until Derrick decides)", {"fields": ("duration", "start_date", "end_date", "price_status", "price_amount",
+                                                                   "currency", "eligibility", "workload_cap", "success_measures")}),
+        ("Data, channels and people", {"fields": ("data_handling", "channels", "approvers", "human_contacts", "response_expectations",
+                                                   "review_schedule", "exit_and_retention")}),
+        ("Approvals", {"fields": ("counsel_review", "counsel_note", "client_agreement_ref", "approved_by", "approved_at", "terms_hash")}),
+        ("Exit checklist", {"fields": ("exit_checklist_view", "exit_decision", "exit_data_returned", "exit_retention_recorded",
+                                       "exit_access_revoked", "exit_report_done", "exit_learning")}),
+        ("Record", {"fields": ("is_synthetic", "data_class")}),
+    )
+
+    def do_transition(self, obj, to_state, user, reason):
+        obj.move_to(to_state, user, reason)
+
+    @admin.display(description="Open placeholders")
+    def open_placeholders(self, obj):
+        return ", ".join(obj.placeholders()) or "none" if obj.pk else ""
+
+    @admin.display(description="Exit checklist")
+    def exit_checklist_view(self, obj):
+        if not obj.pk:
+            return ""
+        return format_html_join("", "<div>{} {}</div>", (("[x]" if ok else "[ ]", name) for name, ok in obj.exit_checklist()))

@@ -206,3 +206,187 @@ class ReviewItem(BaseRecord):
         self.status = self.Status.PUBLISHED
         self.save(update_fields=["status", "updated_at"])
         audit(actor, "review_reply_published_by_human", self)
+
+
+PLACEHOLDER = "TBD - Derrick to decide"
+
+
+class PilotBrief(BaseRecord):
+    """Draft pilot terms. Nothing here is offered until Derrick approves it and the client agrees in writing."""
+    class Mode(models.TextChoices):
+        SYNTHETIC = "synthetic_demo", "Synthetic demo (no client data)"
+        REAL = "real_client", "Real-client pilot"
+
+    class PriceStatus(models.TextChoices):
+        TBD = "tbd", "TBD - Derrick to decide"
+        FREE_PROPOSED = "free_proposed", "Free pilot (proposed, not approved)"
+        FREE_APPROVED = "free_approved", "Free pilot (approved by Derrick)"
+        PAID_PROPOSED = "paid_proposed", "Paid (proposed, not approved)"
+        PAID_APPROVED = "paid_approved", "Paid (approved by Derrick)"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "DRAFT (not offered)"
+        APPROVED = "approved_by_derrick", "Terms approved by Derrick (not yet agreed with client)"
+        AGREED = "client_agreed", "Agreed in writing with client"
+        RUNNING = "running", "Pilot running"
+        CLOSED = "closed", "Closed (exit checklist complete)"
+        WITHDRAWN = "withdrawn", "Withdrawn"
+
+    class Counsel(models.TextChoices):
+        NOT_ASSESSED = "not_assessed", "Not assessed"
+        REQUIRED_PENDING = "required_pending", "Required, pending"
+        DONE = "done", "Review done"
+        NOT_REQUIRED = "not_required", "Not required (reason recorded)"
+
+    class Decision(models.TextChoices):
+        UNDECIDED = "undecided", "Undecided"
+        STOP = "stop", "Stop"
+        EXTEND = "extend", "Extend"
+        PAID = "paid", "Move to paid (terms separately approved)"
+
+    S = Status
+    TRANSITIONS = {S.DRAFT: [S.APPROVED, S.WITHDRAWN], S.APPROVED: [S.DRAFT, S.AGREED, S.WITHDRAWN],
+                   S.AGREED: [S.RUNNING, S.WITHDRAWN], S.RUNNING: [S.CLOSED], S.CLOSED: [], S.WITHDRAWN: [S.DRAFT]}
+    TERMS_FIELDS = ("problem", "scope_summary", "included_work", "excluded_work", "duration", "price_status", "price_amount",
+                    "eligibility", "workload_cap", "success_measures", "data_handling", "channels", "approvers",
+                    "response_expectations", "review_schedule", "exit_and_retention")
+
+    client = models.ForeignKey("clients.Client", on_delete=models.PROTECT, related_name="pilot_briefs")
+    service = models.ForeignKey("delivery.Service", on_delete=models.PROTECT)
+    service_pack = models.ForeignKey(ServicePack, null=True, blank=True, on_delete=models.PROTECT, help_text="Pack version this pilot follows.")
+    mode = models.CharField(max_length=20, choices=Mode.choices)
+    problem = models.TextField(help_text="The client problem in their words.")
+    scope_summary = models.TextField()
+    included_work = models.TextField()
+    excluded_work = models.TextField()
+    duration = models.CharField(max_length=120, default=PLACEHOLDER)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    price_status = models.CharField(max_length=20, choices=PriceStatus.choices, default=PriceStatus.TBD)
+    price_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, help_text="Leave blank until Derrick decides.")
+    currency = models.CharField(max_length=3, default="KES")
+    eligibility = models.TextField(default=PLACEHOLDER)
+    workload_cap = models.TextField(default=PLACEHOLDER)
+    success_measures = models.TextField(default=PLACEHOLDER, help_text="Outcome criteria. Use agreed metric definitions.")
+    data_handling = models.TextField(help_text="What data, where kept, who sees it, retention.")
+    channels = models.TextField()
+    approvers = models.TextField()
+    response_expectations = models.TextField(default=PLACEHOLDER)
+    review_schedule = models.TextField(default="Weekly check-in; end-of-pilot review")
+    exit_and_retention = models.TextField(default=PLACEHOLDER)
+    human_contacts = models.TextField(blank=True, help_text="Named people on both sides (real pilots).")
+    counsel_review = models.CharField(max_length=20, choices=Counsel.choices, default=Counsel.NOT_ASSESSED)
+    counsel_note = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT, editable=False)
+    terms_hash = models.CharField(max_length=64, blank=True, editable=False)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+", editable=False)
+    approved_at = models.DateTimeField(null=True, blank=True, editable=False)
+    client_agreement_ref = models.CharField(max_length=255, blank=True, help_text="Where the client's written agreement is stored.")
+    # Exit checklist
+    exit_decision = models.CharField(max_length=10, choices=Decision.choices, default=Decision.UNDECIDED)
+    exit_data_returned = models.BooleanField(default=False, help_text="Client data exported/returned as agreed.")
+    exit_retention_recorded = models.BooleanField(default=False, help_text="Deletion/retention recorded on each data asset.")
+    exit_access_revoked = models.BooleanField(default=False)
+    exit_report_done = models.BooleanField(default=False, help_text="End-of-pilot report reviewed and shared by a human.")
+    exit_learning = models.TextField(blank=True, help_text="What we learned (goes to the experiments register).")
+
+    class Meta:
+        ordering = ["-created_at"]
+        permissions = [("approve_pilot_terms", "Can approve pilot terms")]
+
+    def __str__(self):
+        return f"Pilot: {self.client} / {self.service.name} [{self.get_status_display()}]"
+
+    def compute_terms_hash(self):
+        import hashlib
+        import json
+        data = {f: str(getattr(self, f) or "") for f in self.TERMS_FIELDS}
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+    def placeholders(self):
+        return [f for f in ("duration", "eligibility", "workload_cap", "success_measures", "response_expectations", "exit_and_retention")
+                if PLACEHOLDER in (getattr(self, f) or "")] + (["price_status"] if self.price_status == self.PriceStatus.TBD else [])
+
+    def clean(self):
+        if self.mode == self.Mode.SYNTHETIC and self.client_id and not self.client.is_synthetic:
+            raise ValidationError("A synthetic demo brief must use a synthetic client.")
+        if self.mode == self.Mode.REAL and self.client_id and self.client.is_synthetic:
+            raise ValidationError("A real-client pilot cannot use a synthetic client.")
+        if self.price_amount is not None and self.price_status in (self.PriceStatus.TBD, self.PriceStatus.FREE_PROPOSED, self.PriceStatus.FREE_APPROVED):
+            raise ValidationError("Only enter a price amount for a paid pilot.")
+        if self.pk and self.status in (self.Status.AGREED, self.Status.RUNNING, self.Status.CLOSED) \
+                and self.terms_hash and self.terms_hash != self.compute_terms_hash():
+            raise ValidationError("These terms are agreed with the client. Withdraw and redraft to change them.")
+
+    def save(self, *a, **k):
+        # Any material edit after Derrick approved the terms sends the brief back to draft.
+        locked = (self.Status.AGREED, self.Status.RUNNING, self.Status.CLOSED)
+        if self.status in locked and self.terms_hash and self.terms_hash != self.compute_terms_hash():
+            raise ValidationError("These terms are agreed with the client. Withdraw and redraft to change them.")
+        if self.status == self.Status.APPROVED and self.terms_hash and self.terms_hash != self.compute_terms_hash():
+            self.status, self.approved_by, self.approved_at, self.terms_hash = self.Status.DRAFT, None, None, ""
+            if k.get("update_fields") is not None:
+                k["update_fields"] = list(set(k["update_fields"]) | {"status", "approved_by", "approved_at", "terms_hash"})
+        super().save(*a, **k)
+
+    def move_to(self, to_state, actor, reason):
+        S = self.Status
+
+        def guard(obj, to):
+            if to == S.APPROVED:
+                if not actor.has_perm("services.approve_pilot_terms"):
+                    raise TransitionError("Only Derrick can approve pilot terms.")
+                if self.mode == self.Mode.REAL and self.placeholders():
+                    raise TransitionError(f"Decide the placeholders first: {', '.join(self.placeholders())}.")
+                if self.price_status in (self.PriceStatus.FREE_PROPOSED, self.PriceStatus.PAID_PROPOSED):
+                    raise TransitionError("Approve the price status itself (free or paid) before approving the brief.")
+            if to == S.AGREED and not self.client_agreement_ref.strip():
+                raise TransitionError("Record where the client's written agreement is stored.")
+            if to == S.RUNNING:
+                if self.client.is_paused:
+                    raise TransitionError("Client is paused.")
+                if self.mode == self.Mode.REAL:
+                    missing = []
+                    if not self.client.gate_reached("data_access_approved"):
+                        missing.append("client data and access approved")
+                    if self.client.data_assets.filter(retain_until__isnull=True).exists() or not self.client.data_assets.exists():
+                        missing.append("retention date on every data asset")
+                    if not self.human_contacts.strip():
+                        missing.append("named human contacts")
+                    if self.counsel_review in (self.Counsel.NOT_ASSESSED, self.Counsel.REQUIRED_PENDING):
+                        missing.append("counsel review done or recorded as not required")
+                    if self.counsel_review == self.Counsel.NOT_REQUIRED and not self.counsel_note.strip():
+                        missing.append("reason counsel review is not required")
+                    if self.service.code == "receivables-admin" and self.counsel_review != self.Counsel.DONE:
+                        missing.append("Kenyan legal view for receivables (C-008)")
+                    if missing:
+                        raise TransitionError("Cannot start: " + "; ".join(missing) + ".")
+            if to == S.CLOSED:
+                todo = [n for n, ok in self.exit_checklist() if not ok]
+                if todo:
+                    raise TransitionError("Exit checklist incomplete: " + "; ".join(todo) + ".")
+        transition(self, "status", to_state, actor, reason, self.TRANSITIONS, guard=guard)
+        if to_state == S.APPROVED:
+            self.approved_by, self.approved_at, self.terms_hash = actor, timezone.now(), self.compute_terms_hash()
+            self.save(update_fields=["approved_by", "approved_at", "terms_hash", "updated_at"])
+
+    def exit_checklist(self):
+        synthetic = self.mode == self.Mode.SYNTHETIC
+        return [("Stop/extend/paid decision recorded", self.exit_decision != self.Decision.UNDECIDED),
+                ("Client data exported or returned", synthetic or self.exit_data_returned),
+                ("Deletion/retention recorded", synthetic or self.exit_retention_recorded),
+                ("Access revoked", synthetic or self.exit_access_revoked),
+                ("End-of-pilot report done", self.exit_report_done),
+                ("Learning captured", bool(self.exit_learning.strip()))]
+
+
+class PilotCheckIn(BaseRecord):
+    brief = models.ForeignKey(PilotBrief, on_delete=models.CASCADE, related_name="checkins")
+    week_ending = models.DateField()
+    delivery_hours = models.DecimalField(max_digits=6, decimal_places=2, help_text="FLOWBIZ hours spent this week.")
+    client_feedback = models.TextField(blank=True, help_text="In the client's words where possible.")
+    issues = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["brief", "week_ending"]
+        unique_together = [("brief", "week_ending")]

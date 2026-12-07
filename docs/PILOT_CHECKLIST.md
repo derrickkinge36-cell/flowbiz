@@ -15,6 +15,15 @@ The app checks most of this per client (Admin > Clients > open client > "Pilot r
 - Onboarding gate "ready"
 - Database backup in the last 7 days
 
+## Pilot brief (Admin > Services > Pilot briefs)
+- Draft the brief: problem, scope, included/excluded work, data handling, channels, approvers. Duration, price status, eligibility, workload cap, success measures, response expectations and exit/retention start as "TBD - Derrick to decide".
+- A real-client brief cannot be approved while any placeholder is open or the price is only "proposed". Editing approved terms sends the brief back to draft. Agreed terms are locked; withdraw and redraft to change them.
+- "Agreed with client" needs the location of the client's written agreement. A real client cannot reach the kickoff gate without an agreed brief.
+- "Running" (real client) needs: data and access approved, a retention date on every data asset, named human contacts, counsel review done or recorded as not required with a reason. Receivables pilots need counsel review done (C-008).
+- Weekly check-ins record delivery hours, client feedback and issues. Actions build a weekly or end-of-pilot draft report (metrics, delivery, exceptions, feedback, exit checklist).
+- Closing needs the exit checklist: stop/extend/paid decision, data returned, retention recorded, access revoked (real clients), report done, learning captured.
+- Synthetic demo briefs use synthetic clients only and may keep placeholders.
+
 ## Checked by you (Derrick)
 - [ ] Price, scope, duration and success criteria agreed and approved by you (D-007)
 - [ ] Client knows FLOWBIZ drafts and the client (or you) sends. No automated sending.

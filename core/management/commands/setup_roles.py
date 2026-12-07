@@ -8,7 +8,7 @@ APPROVER_PERMS = ["core.decide_approval", "core.record_execution", "crm.approve_
                   "delivery.approve_template", "receivables.verify_paid", "receivables.draft_reminder", "imports.commit_import",
                   "agents.review_agent_task",
                   "governance.decide_incident", "governance.decide_data_request",
-                  "services.approve_prospect_batch"]
+                  "services.approve_prospect_batch", "services.approve_pilot_terms"]
 
 
 def perms(app_labels, actions):

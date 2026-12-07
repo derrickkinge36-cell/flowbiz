@@ -172,5 +172,16 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 **Linux:** `python manage.py test tests` -> **68 tests, OK** (7 new adversarial and review tests).
 **Windows:** not yet run for this phase.
 
+## Plan Phase 6: Pilot kit (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** `PilotBrief` (all brief fields; price, duration, eligibility, workload cap, success measures, response expectations and exit/retention default to "TBD - Derrick to decide"; price status TBD/proposed/approved, amount only for paid). States: draft -> approved by Derrick -> agreed with client -> running -> closed (or withdrawn). Terms hash: edits after approval return to draft; agreed terms are locked. Synthetic vs real mode must match the client. Real-client start gates (data access, retention dates, human contacts, counsel review; receivables needs counsel review done). Real clients cannot reach the onboarding kickoff gate without an agreed brief; pilot readiness shows this line. `PilotCheckIn` (weekly hours, feedback, issues). Weekly and end-of-pilot draft reports (`services/pilot.py`). Exit checklist gates closing. New permission `services.approve_pilot_terms` (Founder only). The WhatsApp demo now includes a synthetic pilot brief with placeholders and two check-ins.
+
+**Behaviour change to note:** for real (non-synthetic) clients the kickoff gate now needs an agreed pilot brief.
+
+**Migrations:** services 0002 (new tables only).
+
+**Linux:** `python manage.py test tests` -> **75 tests, OK** (7 new).
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

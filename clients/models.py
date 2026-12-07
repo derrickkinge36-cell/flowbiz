@@ -97,6 +97,9 @@ class Client(BaseRecord):
                 raise TransitionError("Every data asset needs confirmed purpose and authority.")
         if to_state == O.BASELINE_AGREED and not self.baseline:
             raise TransitionError("Record the agreed baseline (or write 'not measured' with reason).")
+        if to_state == O.KICKOFF and not self.is_synthetic:
+            if not self.pilot_briefs.filter(mode="real_client", status__in=["client_agreed", "running"]).exists():
+                raise TransitionError("Real client: record a pilot brief approved by Derrick and agreed in writing with the client first.")
 
     def move_onboarding(self, to_state, actor, reason):
         transition(self, "onboarding_state", to_state, actor, reason, self.TRANSITIONS,

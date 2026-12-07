@@ -14,7 +14,7 @@ from delivery.models import Project, Service, WorkflowTemplate
 from reports.models import MetricDefinition, MetricObservation
 from reports.services import build_weekly_report
 
-from .models import EnquirySample, ListingAudit, ProspectAccount, ReviewItem, ServicePack
+from .models import EnquirySample, ListingAudit, PilotBrief, PilotCheckIn, ProspectAccount, ReviewItem, ServicePack
 
 TAG = "[SYNTHETIC]"
 NAMES = {"whatsapp-conversion": "Mfano Bakery", "b2b-leads": "Kilele IT Services",
@@ -159,4 +159,16 @@ def seed_all(me):
     today = timezone.localdate()
     for c in clients:
         build_weekly_report(period_start=today - timedelta(days=6), period_end=today, client=c, actor=me)
+    wa = clients[0]
+    brief = PilotBrief.objects.create(
+        client=wa, service=Service.objects.get(code="whatsapp-conversion"),
+        service_pack=ServicePack.objects.filter(service__code="whatsapp-conversion").first(), mode=PilotBrief.Mode.SYNTHETIC,
+        problem="Fictional: evening cake enquiries go unanswered until the next morning.",
+        scope_summary="Fictional: map enquiry journey, draft response library, pilot on evening enquiries.",
+        included_work="Journey map, response library draft, weekly review.", excluded_work="Sending messages; operating the account.",
+        data_handling="Fictional: counts only, no names or numbers.", channels="Client's own WhatsApp Business (fictional)",
+        approvers="Fictional owner", start_date=today - timedelta(days=13), is_synthetic=True, created_by=me)
+    for i, (hrs, fb) in enumerate([(Decimal("4.5"), "Fictional: library is easy to use."), (Decimal("3"), "Fictional: staff want a shorter after-hours reply.")]):
+        PilotCheckIn.objects.create(brief=brief, week_ending=today - timedelta(days=7 * (1 - i)), delivery_hours=hrs,
+                                    client_feedback=fb, is_synthetic=True, created_by=me)
     return clients
