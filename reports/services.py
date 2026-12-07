@@ -22,6 +22,8 @@ def _fmt(obs):
 def build_weekly_report(*, period_start, period_end, client=None, actor=None):
     lines = []
     scope = f"Client: {client}" if client else "FLOWBIZ internal"
+    if client is not None and client.is_synthetic:
+        lines += ["> SYNTHETIC EXAMPLE - NOT A CLIENT RESULT. All names, figures and outcomes are fictional.", ""]
     lines += [f"# Weekly report: {scope}",
               f"Period: {period_start:%d %b %Y} to {period_end:%d %b %Y} (Africa/Nairobi)",
               f"Generated: {timezone.localtime():%d %b %Y %H:%M} EAT. DRAFT for human review. Not sent.", ""]

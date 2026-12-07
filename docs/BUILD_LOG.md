@@ -139,5 +139,17 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 **Linux:** `python manage.py test tests` -> **49 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Plan Phase 3: Service packs (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:**
+- New `services` app. `ServicePack` for each of the four offers: summary, ideal fit, exclusions, intake questions, data fields, scope boundaries, workflow, human roles, QA checklist, escalations, deliverables, metric definitions (with denominators), sample timeline, client responsibilities, what we do not promise, open decisions. All created as **DRAFT**. Approval needs Derrick's permission and a written note; nothing approves automatically. Price and terms stay open.
+- Service records: `EnquirySample` (WhatsApp baseline, no names or numbers), `ProspectAccount` (B2B research with source, fit evidence, inference notes; approving for outreach needs an approver; "sent" needs an executed human approval), `ListingAudit` (needs confirmed ownership), `ReviewItem` (urgent reviews cannot be answered from a draft; replies with incentives or "change your review" asks are refused; "published" needs an executed human approval).
+- `seed_service_packs` (missing packs only, never approves) and `seed_service_demos --username <you>` (one fictional end-to-end run per service; skips if present). Every demo report opens with "SYNTHETIC EXAMPLE - NOT A CLIENT RESULT". Receivables ageing reports for synthetic clients carry the same banner. The receivables demo drafts a reminder approval request from the still-DRAFT template and says so.
+
+**Migrations:** services 0001 (additive, new tables only).
+
+**Linux:** `python manage.py test tests` -> **56 tests, OK** (7 new). File-DB exercise: migrate, setup_roles, seed_services, seed_service_packs, seed_service_demos on a fresh scratch DB; report banner confirmed.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

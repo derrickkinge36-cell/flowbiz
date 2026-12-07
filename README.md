@@ -34,6 +34,7 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"   # paste result as
 python manage.py migrate
 python manage.py setup_roles
 python manage.py seed_services          # services, DRAFT workflows, starter DRAFT SOPs and templates
+python manage.py seed_service_packs     # DRAFT service packs for the four offers (never approves)
 python manage.py createsuperuser       # your own login; use a long password
 ```
 
@@ -91,6 +92,8 @@ python manage.py migrate
 python manage.py setup_roles          # re-applies group permissions; does not touch users
 python manage.py seed_services        # adds new draft templates; never approves or overwrites
 python manage.py seed_registers       # loads decision and risk registers (missing refs only)
+python manage.py seed_service_packs   # adds missing DRAFT service packs only
+python manage.py seed_service_demos --username <you>   # optional: fictional demo run per service
 python manage.py test tests           # committed test suite (uses a throwaway test database)
 ```
 

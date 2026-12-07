@@ -87,7 +87,7 @@ def ageing_report(client, as_of=None, actor=None):
         b[1] += it.amount
     verified = [i for i in items if i.status == ReceivableItem.Status.VERIFIED_PAID]
     exceptions = [i for i in items if i.status in (ReceivableItem.Status.EXCEPTION, ReceivableItem.Status.PAUSED)]
-    lines = [f"# Receivables ageing and exceptions: {client}",
+    lines = (["> SYNTHETIC EXAMPLE - NOT A CLIENT RESULT.", ""] if client.is_synthetic else []) + [f"# Receivables ageing and exceptions: {client}",
              f"As of {as_of:%d %b %Y} (Africa/Nairobi). DRAFT for human review. Clerical summary of client-provided records, not accounting advice.",
              f"Items recorded: {len(items)}", "", "## Ageing (open items, days past due date)", "| Bucket | Currency | Count | Amount |", "|---|---|---|---|"]
     for name in order:

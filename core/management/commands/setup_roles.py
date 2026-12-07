@@ -2,12 +2,13 @@
 from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand
 
-APPS = ["core", "crm", "clients", "delivery", "knowledge", "reports", "receivables", "imports", "agents", "governance"]
+APPS = ["core", "crm", "clients", "delivery", "knowledge", "reports", "receivables", "imports", "agents", "governance", "services"]
 APPROVER_PERMS = ["core.decide_approval", "core.record_execution", "crm.approve_contact", "crm.approve_proposal",
                   "clients.approve_onboarding_gate", "delivery.pass_review_gate", "knowledge.approve_knowledge",
                   "delivery.approve_template", "receivables.verify_paid", "receivables.draft_reminder", "imports.commit_import",
                   "agents.review_agent_task",
-                  "governance.decide_incident", "governance.decide_data_request"]
+                  "governance.decide_incident", "governance.decide_data_request",
+                  "services.approve_prospect_batch"]
 
 
 def perms(app_labels, actions):

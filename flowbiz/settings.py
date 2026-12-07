@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "imports",
     "agents",
     "governance",
+    "services",
 ]
 
 MIDDLEWARE = [

@@ -7,7 +7,7 @@ One Django project, one SQLite file, one user's laptop. The Django admin is the 
 ```
 Browser (127.0.0.1) -> Django (auth, permissions, CSRF) -> model methods (state machines, gates) -> SQLite
                                                        \-> AuditEvent (append-only)
-Management commands: setup_roles, seed_services, load_synthetic_demo, weekly_report, backup_db
+Management commands: setup_roles, seed_services, load_synthetic_demo, weekly_report, backup_db, restore_db, db_status, seed_registers, seed_service_packs, seed_service_demos
 ```
 
 Rules live in model methods, not the UI, so every path (admin, shell, future API) goes through the same checks. `core/workflow.py::transition()` is the single gate for state changes: it checks the allowed map, runs a guard, requires a reason, saves, and writes an audit event.
@@ -25,6 +25,7 @@ Rules live in model methods, not the UI, so every path (admin, shell, future API
 | imports | ImportBatch, StagedRow (CSV preview and quarantine) |
 | receivables | ReceivableItem (clerical copy of client records, not a ledger) |
 | agents | AgentTask, role registry, router, result contract, context builder, QA reviewer, manual/mock providers |
+| services | ServicePack (DRAFT until Derrick approves with a note), EnquirySample, ProspectAccount (outreach gates), ListingAudit (ownership required), ReviewItem (no incentives, urgent escalates) |
 
 Times are stored in UTC and shown in Africa/Nairobi. Every record has a data class (public, internal, confidential, personal, sensitive). Contacts are always personal.
 
