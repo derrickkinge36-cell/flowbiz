@@ -306,7 +306,7 @@ Code: temp clone at %TEMP%\flowbiz-src moved to 3c39c7e, copied in with robocopy
 - Public preview mode (port 8001, demo DB, demo_reset: 4 synthetic demos, all DRAFT): 200 for /, /services/, the three public service pages, /how-it-works/, /about/, /faq/, /contact/, /demo/, /demo/tour/. 404 for /services/receivables-admin/, /demo/receivables-admin/, /admin/, /site-content/.
 - Normal mode (port 8002): / -> 302 to /admin/login/?next=/; /services/ -> 404.
 - `db_status`: real database intact, integrity ok, 0 unapplied migrations, 1 user, DEBUG off, demo mode off.
-- This log entry itself was written after the run (doc-only); it was copied to the PC's docs folder directly.
+- This entry and the readiness matrix update were committed after the run (doc-only, 4526fb2 and 62787b5). They reach the PC with the next code copy.
 
 ## Next
 Derrick reviews the website preview and the founder guide, fills in `website/content.py` items, and works through Launch Book section 12. Stage 4 (paying pilots) follows those decisions. Public hosting stays off until a written plan is approved.
