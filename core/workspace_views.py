@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from clients.models import BillingItem, Client, DataAsset
+from clients.lifecycle import client_lifecycle
 from clients.readiness import pilot_readiness
 from core.models import ApprovalRequest, AuditEvent
 from crm.models import Lead
@@ -27,6 +28,9 @@ def client_workspace(request, pk):
     ctx = {
         "client": client,
         "readiness": pilot_readiness(client),
+        "lifecycle": client_lifecycle(client),
+        "support": client.support_issues.exclude(status="resolved"),
+        "briefs": client.pilot_briefs.select_related("service"),
         "scopes": client.scopes.select_related("service"),
         "assets": client.data_assets.all(),
         "projects": client.projects.select_related("service", "template"),

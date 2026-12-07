@@ -143,3 +143,26 @@ class PilotKitTests(FlowbizTestCase):
         self.assertIn("Exit checklist", end.body)
         b.move_to("closed", self.fresh(self.founder), "done")
         self.assertEqual(Report.objects.filter(client=c).count(), 2)
+
+
+class LifecycleTests(FlowbizTestCase):
+    def test_lifecycle_stepper_marks_current_step_and_workspace_shows_it(self):
+        from clients.lifecycle import client_lifecycle
+        from governance.models import SupportIssue
+        c = self.make_client(gate="data_access_approved")
+        steps = client_lifecycle(c)
+        self.assertEqual(len(steps), 9)
+        self.assertEqual([s[2] for s in steps[:3]], ["done", "done", "current"])
+        self.assertTrue(all(s[2] == "todo" for s in steps[3:]))
+        SupportIssue.objects.create(client=c, raised_by="Owner", summary="Where is the report? (fictional)", is_synthetic=True)
+        self.client.force_login(self.founder)
+        r = self.client.get(f"/clients/{c.pk}/")
+        self.assertContains(r, "Lifecycle")
+        self.assertContains(r, "Support issues (1 open)")
+
+    def test_support_issue_resolution_needs_note(self):
+        from governance.models import SupportIssue
+        c = self.make_client()
+        i = SupportIssue(client=c, raised_by="Owner", summary="x", status="resolved")
+        with self.assertRaises(ValidationError):
+            i.full_clean()

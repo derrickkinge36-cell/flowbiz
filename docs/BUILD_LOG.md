@@ -226,5 +226,13 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **88 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Brief Phase E: Client lifecycle and delivery (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** Client workspace now opens with a nine-step lifecycle (accepted -> scope -> onboarding -> kickoff -> project/tasks -> weekly delivery -> reports -> stop/extend/paid -> close), each step done / current / to do with what is missing (clients/lifecycle.py). Workspace also shows pilot briefs (with open placeholders) and open support issues, with links to add either. Support issues need a resolution note to close. Two more DRAFT templates: end-of-pilot feedback request and referral request (only after a client-confirmed good outcome). docs/delivery/: lifecycle SOP with gates, incident playbook and data-request/retention playbook (both NEEDS PROFESSIONAL REVIEW), offboarding checklist matching the app's exit checklist.
+
+**Migrations:** none (SupportIssue came with governance 0002).
+**Linux:** `python manage.py test tests` -> **90 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

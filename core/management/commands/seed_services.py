@@ -52,6 +52,12 @@ SERVICES = [
 
 
 DRAFT_KNOWLEDGE = [
+    ("client-feedback-request", "Client: end-of-pilot feedback request", None, "template",
+     "Hi [name], thank you for working with us on [service]. Before we decide next steps, could you share three things: what worked, "
+     "what didn't, and whether you would continue? Honest answers help most. [Derrick to send personally.]"),
+    ("client-referral-request", "Client: referral request (only after a good outcome they confirmed)", None, "template",
+     "Hi [name], glad the pilot was useful. If you know another business owner who might want help with [problem], would you be happy "
+     "to introduce us? Only if it feels right."),
     ("sales-referral-ask", "Sales: ask a contact for a warm referral", None, "template",
      "Hi [name], hope you're well. I've started FLOWBIZ, helping small businesses follow up on enquiries and admin more consistently. "
      "Do you know one or two business owners who struggle with [problem]? If so, would you be happy to ask them if I can get in touch? No pressure at all."),
