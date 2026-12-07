@@ -31,13 +31,14 @@ task_id = "{task_id}", role = "{role}".
 """
 
 
-def create_task(*, task_type, input_refs, actor, instructions="", provider="manual", is_synthetic=False):
+def create_task(*, task_type, input_refs, actor, instructions="", provider="manual", is_synthetic=False, purpose=""):
     role = route(task_type)
     get_provider(provider)
     if not input_refs:
         raise ValidationError("Give the assistant at least one input record.")
     task = AgentTask.objects.create(task_type=task_type, role=role.code, provider=provider, input_refs=input_refs,
-                                    instructions=instructions, is_synthetic=is_synthetic, created_by=actor)
+                                    instructions=instructions, purpose=purpose or f"{task_type} for the selected records",
+                                    is_synthetic=is_synthetic, created_by=actor)
     audit(actor, "agent_task_created", task, role=role.code, provider=provider)
     return task
 
@@ -45,8 +46,9 @@ def create_task(*, task_type, input_refs, actor, instructions="", provider="manu
 @transaction.atomic
 def run_task(task: AgentTask, actor):
     role = task.role_obj
+    summary = {}
     try:
-        records, flags = build_context(role, task.input_refs)
+        records, flags = build_context(role, task.input_refs, summary)
     except PermissionDenied as exc:
         task.validation_errors = str(exc)
         task.save(update_fields=["validation_errors", "updated_at"])
@@ -61,7 +63,10 @@ def run_task(task: AgentTask, actor):
         + f"\nTask: {task.task_type}\nInstructions from Derrick: {task.instructions or '(none)'}\n" \
         + "<records>\n" + json.dumps(records, indent=1, ensure_ascii=False) + "\n</records>\n"
     task.context_flags = flags
-    task.save(update_fields=["prompt", "context_flags", "updated_at"])
+    task.context_summary = summary
+    task.context_data_class = summary.get("data_class", "")
+    task.contains_real_data = summary.get("real_records", 0) > 0
+    task.save(update_fields=["prompt", "context_flags", "context_summary", "context_data_class", "contains_real_data", "updated_at"])
     task.move_to(AgentTask.State.RUNNING, actor, f"Context built ({len(records)} records, {len(flags)} flags)")
     output = get_provider(task.provider).run(task, task.prompt, records)
     if output is not None:
@@ -97,10 +102,21 @@ def submit_result(task: AgentTask, data, actor):
     return task
 
 
-def review(task: AgentTask, actor, accept: bool, note=""):
-    if accept and task.qa and task.qa["outcome"] != "pass" and not note.strip():
+DECISIONS = {True: AgentTask.State.ACCEPTED, "accept": AgentTask.State.ACCEPTED, False: AgentTask.State.REJECTED,
+             "reject": AgentTask.State.REJECTED, "needs_changes": AgentTask.State.NEEDS_CHANGES}
+
+
+def review(task: AgentTask, actor, decision, note=""):
+    """Human review. decision: accept / reject / needs_changes (True/False still work)."""
+    if decision not in DECISIONS:
+        raise ValidationError("Decision must be accept, reject or needs_changes.")
+    to = DECISIONS[decision]
+    note = (note or "").strip()
+    if to == AgentTask.State.ACCEPTED and task.qa and task.qa["outcome"] != "pass" and not note:
         raise ValidationError("QA flagged this result. Write a note saying why you accept it anyway.")
-    task.move_to(AgentTask.State.ACCEPTED if accept else AgentTask.State.REJECTED, actor, note or ("accepted" if accept else "rejected"))
+    if to != AgentTask.State.ACCEPTED and not note:
+        raise ValidationError("Say what is wrong or what needs to change.")
+    task.move_to(to, actor, note or "accepted")
     task.reviewed_by, task.reviewed_at, task.review_note = actor, timezone.now(), note
     task.save(update_fields=["reviewed_by", "reviewed_at", "review_note", "updated_at"])
     return task

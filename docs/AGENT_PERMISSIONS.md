@@ -32,3 +32,11 @@ Assistants are not user accounts and have no permissions of their own. An assist
 - States: queued, running, draft_ready, needs_information, blocked, review, accepted, rejected, archived. Only a human with `review_agent_task` (Founder group) can accept or reject. Accepting a QA-flagged result requires a written note.
 - An accepted outbound draft can become an approval request in `requested` state, tagged with the role. It still needs its own approval and a human send. Accepted template or SOP drafts become knowledge drafts flagged `drafted_by_agent`, which still need approval.
 - Every step is in the audit trail.
+
+## Hardening (Plan Phase 5, 7 Dec 2026)
+
+- Every assistant task records a **purpose** (required in the admin form) and, once run, a **context preview**: record count and types, highest data class, number of redacted fields, number of real (non-synthetic) records, and injection flags.
+- **Copy warning** above the manual-mode prompt. If the context holds real records or personal/sensitive data, it says STOP: do not paste into an outside AI tool unless Derrick approved that tool, the client's consent covers it and the data class allows it.
+- **Review outcomes:** accept, needs changes, reject. All three are human-only (`agents.review_agent_task`). Needs changes and reject require a note. Accepting a QA-flagged result requires a note. Needs changes returns the task to the queue for rework.
+- **Injection defences:** zero-width characters stripped and whitespace collapsed before matching; data cannot contain a `</records>` tag (it is replaced), so it cannot close the data fence; extra patterns for "new instructions:", "do not tell Derrick", "without approval", "mark it as paid/approved"; raw and scrubbed text are both checked.
+- **Redaction** tested against Kenyan phone formats (+254, 07xx, 01xx, with spaces or dashes), plus-addressed emails and 7-8 digit ID numbers. Redaction is pattern-based and can miss things, which is why the copy warning exists.

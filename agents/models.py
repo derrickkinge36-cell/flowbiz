@@ -17,6 +17,7 @@ class AgentTask(BaseRecord):
         REVIEW = "review", "In human review"
         ACCEPTED = "accepted", "Accepted by human"
         REJECTED = "rejected", "Rejected by human"
+        NEEDS_CHANGES = "needs_changes", "Needs changes (human review)"
         ARCHIVED = "archived", "Archived"
 
     S = State
@@ -26,17 +27,22 @@ class AgentTask(BaseRecord):
         S.DRAFT_READY: [S.REVIEW],
         S.NEEDS_INFO: [S.QUEUED, S.ARCHIVED],
         S.BLOCKED: [S.QUEUED, S.ARCHIVED],
-        S.REVIEW: [S.ACCEPTED, S.REJECTED],
+        S.REVIEW: [S.ACCEPTED, S.REJECTED, S.NEEDS_CHANGES],
+        S.NEEDS_CHANGES: [S.QUEUED, S.ARCHIVED],
         S.ACCEPTED: [S.ARCHIVED],
         S.REJECTED: [S.QUEUED, S.ARCHIVED],
         S.ARCHIVED: [],
     }
-    HUMAN_ONLY = {S.ACCEPTED, S.REJECTED}
+    HUMAN_ONLY = {S.ACCEPTED, S.REJECTED, S.NEEDS_CHANGES}
 
     task_type = models.CharField(max_length=60)
     role = models.CharField(max_length=30, choices=[(r.code, r.name) for r in ROLES.values()], editable=False)
     provider = models.CharField(max_length=20, default="manual")
     instructions = models.TextField(blank=True, help_text="What Derrick wants. Treated as trusted.")
+    purpose = models.CharField(max_length=255, blank=True, help_text="Why this task needs these records (data minimisation).")
+    context_data_class = models.CharField(max_length=20, blank=True, editable=False, help_text="Highest data class in the context.")
+    context_summary = models.JSONField(null=True, blank=True, editable=False)
+    contains_real_data = models.BooleanField(default=False, editable=False, help_text="Context includes non-synthetic records.")
     input_refs = models.JSONField(default=list, help_text='e.g. [{"type": "lead", "id": "..."}]')
     state = models.CharField(max_length=20, choices=State.choices, default=State.QUEUED, editable=False)
     prompt = models.TextField(blank=True, editable=False)
@@ -64,5 +70,5 @@ class AgentTask(BaseRecord):
         def guard(obj, to):
             if to in self.HUMAN_ONLY:
                 if not (actor and getattr(actor, "is_authenticated", False) and actor.has_perm("agents.review_agent_task")):
-                    raise TransitionError("Only a human reviewer can accept or reject assistant output.")
+                    raise TransitionError("Only a human reviewer can accept, reject or return assistant output.")
         transition(self, "state", to_state, actor, reason, self.TRANSITIONS, guard=guard)

@@ -58,7 +58,7 @@ def review_queue(request):
     from reports.models import Report
     from agents.models import AgentTask
     ctx = {
-        "agent_tasks": AgentTask.objects.filter(state__in=["review", "needs_information", "blocked"]),
+        "agent_tasks": AgentTask.objects.filter(state__in=["review", "needs_information", "needs_changes", "blocked"]),
         "approvals": ApprovalRequest.objects.filter(status="requested").select_related("client__organisation"),
         "knowledge_drafts": KnowledgeItem.objects.filter(status="draft"),
         "template_drafts": WorkflowTemplate.objects.filter(status="draft").select_related("service"),

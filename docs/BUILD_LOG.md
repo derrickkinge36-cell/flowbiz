@@ -163,5 +163,14 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 **Linux:** `python manage.py test tests` -> **61 tests, OK** (5 new). Manual: demo_reset refused outside demo mode; rebuilt scratch demo DB in demo mode; runserver in demo mode: /demo/ pages 200, /admin/ 404, POST 405; Playwright screenshots at 1200 px and 390 px reviewed; first Tab lands on "Skip to content".
 **Windows:** not yet run for this phase.
 
+## Plan Phase 5: Assistant workspace hardening (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** purpose field; context preview (records, types, highest data class, redactions, real-record count, flags); copy warning that escalates to STOP for real or personal/sensitive context; "needs changes" review outcome; notes required for reject and needs-changes; stronger injection checks (zero-width characters, whitespace tricks, `</records>` fence-breaking, new patterns); review queue now lists needs-changes tasks. Details in docs/AGENT_PERMISSIONS.md. Providers remain manual and mock only.
+
+**Migrations:** agents 0002 (4 new fields, new state choice; additive).
+
+**Linux:** `python manage.py test tests` -> **68 tests, OK** (7 new adversarial and review tests).
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

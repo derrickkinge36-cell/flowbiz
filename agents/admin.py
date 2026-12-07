@@ -20,7 +20,12 @@ class AgentTaskForm(forms.ModelForm):
 
     class Meta:
         model = AgentTask
-        fields = ("task_type", "provider", "instructions", "input_refs", "is_synthetic")
+        fields = ("task_type", "purpose", "provider", "instructions", "input_refs", "is_synthetic")
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        if "purpose" in self.fields:
+            self.fields["purpose"].required = True
 
 
 def _form_action(form_cls, title, handler):
@@ -51,8 +56,9 @@ class PasteForm(forms.Form):
 
 
 class ReviewForm(forms.Form):
-    decision = forms.ChoiceField(choices=[("accept", "Accept draft"), ("reject", "Reject")])
-    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}), help_text="Required to accept when QA flagged issues.")
+    decision = forms.ChoiceField(choices=[("accept", "Accept draft"), ("needs_changes", "Needs changes"), ("reject", "Reject")])
+    note = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}),
+                           help_text="Required for 'needs changes' and 'reject', and to accept when QA flagged issues.")
 
 
 class ToApprovalForm(forms.Form):
@@ -71,7 +77,7 @@ def run_selected(modeladmin, request, queryset):
 
 
 paste_action = _form_action(PasteForm, "Paste manual result", lambda t, u, d: submit_result(t, d["result_json"], u))
-review_action = _form_action(ReviewForm, "Review assistant draft", lambda t, u, d: review(t, u, d["decision"] == "accept", d["note"]))
+review_action = _form_action(ReviewForm, "Review assistant draft", lambda t, u, d: review(t, u, d["decision"], d["note"]))
 to_approval_action = _form_action(ToApprovalForm, "Create approval request from draft",
                                   lambda t, u, d: draft_to_approval_request(t, u, recipient=d["recipient"], channel=d["channel"]))
 
@@ -79,9 +85,9 @@ to_approval_action = _form_action(ToApprovalForm, "Create approval request from 
 @admin.register(AgentTask)
 class AgentTaskAdmin(AuditedModelAdmin):
     form = AgentTaskForm
-    list_display = ("task_type", "role", "provider", "state", "qa_outcome", "created_at", "reviewed_by", "is_synthetic")
+    list_display = ("task_type", "role", "provider", "state", "context_data_class", "contains_real_data", "qa_outcome", "created_at", "reviewed_by", "is_synthetic")
     list_filter = ("role", "state", "provider", "is_synthetic")
-    readonly_fields = ("role", "state", "prompt_box", "context_flags", "result_box", "validation_errors", "qa",
+    readonly_fields = ("role", "state", "context_preview", "prompt_box", "context_flags", "result_box", "validation_errors", "qa",
                        "reviewed_by", "reviewed_at", "review_note", "approval_request")
     actions = AuditedModelAdmin.actions + [run_selected, paste_action, review_action, to_approval_action]
 
@@ -99,16 +105,39 @@ class AgentTaskAdmin(AuditedModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         ro = list(self.readonly_fields)
         if obj:
-            ro += ["task_type", "provider", "input_refs", "instructions"]
+            ro += ["task_type", "purpose", "provider", "input_refs", "instructions"]
         return ro
 
     @admin.display(description="QA")
     def qa_outcome(self, obj):
         return (obj.qa or {}).get("outcome", "")
 
+    @admin.display(description="Context preview")
+    def context_preview(self, obj):
+        c = obj.context_summary or {}
+        if not c:
+            return "Not built yet. Run the task to build the context."
+        types = ", ".join(f"{k} x{v}" for k, v in sorted(c.get("types", {}).items()))
+        return format_html("<p>{} record(s): {}. Highest data class: <strong>{}</strong>. Fields redacted: {}. "
+                           "Real (non-synthetic) records: <strong>{}</strong>. Injection flags: {}.</p><p>Purpose: {}</p>",
+                           c.get("records", 0), types or "none", c.get("data_class", ""), c.get("redacted_fields", 0),
+                           c.get("real_records", 0), len(obj.context_flags or []), obj.purpose or "(not given)")
+
     @admin.display(description="Prompt (copy for manual mode)")
     def prompt_box(self, obj):
-        return format_html("<pre style='white-space:pre-wrap;max-height:400px;overflow:auto'>{}</pre>", obj.prompt or "")
+        if not obj.prompt:
+            return ""
+        if obj.contains_real_data or obj.context_data_class in ("personal", "sensitive"):
+            warn = ("STOP. This prompt holds real client records (or personal/sensitive data). Do not paste it into any outside AI tool "
+                    "unless Derrick has approved that tool, that client's consent covers it, and the data class allows it. "
+                    "Safer: use synthetic records or work it by hand.")
+            colour = "#7a1d1d"
+        else:
+            warn = ("Copying this prompt sends its text to whatever tool you paste it into. It holds only synthetic records. "
+                    "Redactions are pattern-based: read it before copying.")
+            colour = "#5a4200"
+        return format_html("<p style='font-weight:700;color:{}'>{}</p><pre style='white-space:pre-wrap;max-height:400px;overflow:auto'>{}</pre>",
+                           colour, warn, obj.prompt)
 
     @admin.display(description="Result")
     def result_box(self, obj):
