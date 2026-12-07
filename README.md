@@ -162,15 +162,19 @@ Keep at least one backup off the laptop (encrypted USB or approved cloud folder)
 
 Any real AI provider (manual and mock only), any sending or publishing, any external integration or account connection, payments, eTIMS invoicing, public deployment. Approved wording, prices and pilot terms do not exist until Derrick approves them. See the Launch Book.
 
-## Prospect showcase (demo mode)
+## Public website and showcase (public preview mode)
 
-A read-only walkthrough of the four services using fictional businesses. It runs on its own database file (`demo_data\flowbiz-demo.sqlite3`) and refuses to touch your real database. In demo mode there is no admin, no login and no operational page; only `/demo/` answers, and only to GET requests.
+The public website (home, services, how it works, about, demo, FAQ, contact) and the read-only walkthrough of the services run together in public preview mode. That mode uses its own database file (`demo_data\flowbiz-demo.sqlite3`) and refuses to touch your real database. There is no admin, no login and no operational page; only the public pages and `/demo/` answer, and only to GET requests. Outside this mode the public pages do not exist and `/` is your login-protected dashboard.
 
 ```powershell
 $env:FLOWBIZ_DEMO_MODE = "true"
 python manage.py demo_reset                     # wipes and reseeds the DEMO file only; refuses outside demo mode
-python manage.py runserver 127.0.0.1:8001       # open http://127.0.0.1:8001/demo/
+python manage.py runserver 127.0.0.1:8001       # open http://127.0.0.1:8001/
 Remove-Item Env:FLOWBIZ_DEMO_MODE               # back to normal mode in this window
 ```
 
-Use a separate PowerShell window for the demo so your normal session keeps using the real database. Keep the showcase on your own screen (127.0.0.1). It is not for public hosting.
+Use a separate PowerShell window so your normal session keeps using the real database. Keep the preview on your own screen (127.0.0.1). It is not published and not for public hosting.
+
+All website copy, contact details and their DRAFT/APPROVED status live in `website/content.py`. In the normal app, **Website content** on the home screen (`/site-content/`) lists every block's status and what must be filled before launch. The contact form is switched off and has no submit code. Receivables is hidden until its professional-review gate clears. No analytics, scripts, fonts or embeds from other sites.
+
+The founder operating guide is `docs/guide/FOUNDER_OPERATING_GUIDE.md` (also in the Business library).

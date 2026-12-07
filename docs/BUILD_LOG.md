@@ -277,7 +277,25 @@ Python 3.12.10, Django 5.2.20, PowerShell, existing .venv. Code obtained by clon
 - `restore_db` to a copy: integrity ok, counts match backup=True; live database untouched.
 - Demo mode in a separate process: uses demo_data\flowbiz-demo.sqlite3; all demo records synthetic. Normal mode afterwards: real DB intact, 0 unapplied migrations, user count unchanged.
 
-## Next
-Windows verification of everything after Plan Phase 1, then Derrick's open decisions (Launch Book section 12). Stage 4 (paying pilots) follows those decisions.
+## Website and founder guide (7 Dec 2026): BUILT, VERIFIED ON LINUX
 
-Original note: not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.
+**Status reconciliation first.** Derrick's PC copy of this log still showed an earlier 38/40 Windows run and a pending restore check. That was out of date, not a new failure: the Windows run 2 entry above (100 tests OK, restore to a copy OK, on f431a54) was committed afterwards as doc-only commit cdfb776 and had not been copied to the PC. Verified status before this release: Windows run 2 PASSED.
+
+**Built:**
+- Public website in public preview mode (the existing isolated demo mode and demo database): home, services overview, WhatsApp, B2B and Maps/reviews (add-on) pages, how it works (7 steps), about/approach, demo and tour (restyled to match), FAQ, contact.
+- All public copy, contact settings and launch blockers in `website/content.py`, each block with a DRAFT/READY FOR DERRICK/NEEDS PROFESSIONAL REVIEW/APPROVED/RETIRED status. DRAFT banner shows until everything is approved.
+- Receivables kept as a hidden draft (NEEDS PROFESSIONAL REVIEW): not in navigation, public page and its demo page return 404.
+- Contact form rendered switched off (disabled fieldset, no submit code, POST refused) with a "before launch" list. No contact details invented; all are None.
+- Middleware: public paths only in public preview mode, GET/HEAD only, noindex, no-store, no-referrer and a Content-Security-Policy that blocks scripts, frames, outside assets and form posts. Public paths return 404 in normal mode.
+- Internal `/site-content/` review page (login required), linked from the home screen as "Website content". Launch readiness gains "Public website (local preview)" and "Founder operating guide" rows.
+- docs/guide/FOUNDER_OPERATING_GUIDE.md (READY FOR DERRICK): services and boundaries, role split, the full journey with app paths, records/approvals/evidence table, pilot controls left as Derrick placeholders, per-service delivery/QA/escalation/reporting/close, lawyer and accountant checklist, weekly routine, website ready/not-ready checklist, preview steps. Linked from the Launch Book and the library (new "Founder operating guide" section).
+- Text wordmark, system fonts, no external assets. Keyboard skip link, visible focus, native details/summary for FAQ and the mobile menu, reduced-motion respected.
+
+**Checks:** Playwright screenshots at 1280 px and 390 px (mobile menu open) reviewed; no console errors. Manual route check in public mode: public pages 200; `/services/receivables-admin/`, `/demo/receivables-admin/`, `/admin/`, `/site-content/`, `/library/` 404.
+**Tests changed:** `tests/test_showcase.py` now expects the receivables demo page to be hidden and `/` to be the public home in public mode (tightened, not weakened). New `tests/test_website.py` (8 tests).
+**Migrations:** none. Database untouched.
+**Linux:** `python manage.py test tests` -> **108 tests, OK**.
+**Windows:** pending this release (see next entry).
+
+## Next
+Derrick reviews the website preview and the founder guide, fills in `website/content.py` items, and works through Launch Book section 12. Stage 4 (paying pilots) follows those decisions. Public hosting stays off until a written plan is approved.

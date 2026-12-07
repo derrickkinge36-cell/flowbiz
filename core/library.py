@@ -9,7 +9,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.safestring import mark_safe
 
-SECTIONS = [("playbook", "Business playbook"), ("services", "Service playbooks"), ("sales", "Acquisition toolkit"),
+SECTIONS = [("guide", "Founder operating guide"), ("playbook", "Business playbook"), ("services", "Service playbooks"), ("sales", "Acquisition toolkit"),
             ("delivery", "Client lifecycle"), ("admin", "Commercial and admin"), ("readiness", "Kenya readiness"), ("", "Launch and system")]
 ROOT_DOCS = ["LAUNCH_BOOK.md", "READINESS_MATRIX.md", "PILOT_CHECKLIST.md", "SECURITY_PRIVACY.md", "AGENT_PERMISSIONS.md",
              "ARCHITECTURE.md", "INTEGRATIONS_AND_DEPLOYMENT.md", "BUILD_LOG.md"]

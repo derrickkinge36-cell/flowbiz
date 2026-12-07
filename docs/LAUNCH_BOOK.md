@@ -3,6 +3,8 @@
 Status: READY FOR DERRICK
 Version 1.0, 7 Dec 2026. The live, computed view of this book is `/readiness/` in the app. Everything here is launch preparation: it is not proof of demand, results or legal clearance.
 
+**Start with the [Founder operating guide](guide/FOUNDER_OPERATING_GUIDE.md):** the day-to-day steps, app paths, pilot controls, professional-review checks, weekly routine and website launch checklist.
+
 ## 1. The business in one paragraph
 
 FLOWBIZ ("better systems, better business") helps Kenyan small and medium businesses follow through on revenue and customer admin. It is a done-with-you service: FLOWBIZ maps the work, prepares drafts and keeps records; the client approves every external action and a human sends it. Derrick's job is sourcing prospects, holding conversations, making approvals and decisions. The system prepares the rest. Strategy: [playbook/01_STRATEGY.md](playbook/01_STRATEGY.md).
@@ -117,11 +119,12 @@ Unclear legal position on data processing and direct marketing (C-001, C-003, C-
 
 ## 14. Deliberately disabled
 
-Real AI providers; any sending, publishing or posting; account connections and integrations; payments and money movement; eTIMS invoicing and tax calculation; automatic deletion; public hosting; imports, exports and admin in demo mode.
+Real AI providers; any sending, publishing or posting; account connections and integrations; payments and money movement; eTIMS invoicing and tax calculation; automatic deletion; public hosting; imports, exports and admin in demo mode; the website contact form (switched off, no submit code); analytics, chat widgets, mailing lists and third-party embeds on the website.
 
 ## 15. Verification (7 Dec 2026)
 
-**Linux (cloud sandbox, Python 3.13, Django 5.2.20):** `python manage.py test tests` -> 100 tests, OK. Manual checks: demo mode refuses the operational DB and admin; showcase and tour screenshots at desktop and phone width; pricing worksheet recalculated with 0 formula errors; migrations exercised on a scratch database after a backup.
+**Website release (7 Dec 2026, later):** Linux `python manage.py test tests` -> 108 tests, OK. Windows: see the Build Log entry for this release.
+**Linux (cloud sandbox, Python 3.13, Django 5.2.20), readiness release:** `python manage.py test tests` -> 100 tests, OK. Manual checks: demo mode refuses the operational DB and admin; showcase and tour screenshots at desktop and phone width; pricing worksheet recalculated with 0 formula errors; migrations exercised on a scratch database after a backup.
 **Windows (Derrick's PC, Python 3.12.10):** run 1 found a file-lock bug in backup/restore (fixed). Run 2 on this release (f431a54): backup, migrations, seeds, Django checks, 100 tests OK, restore to a copy with matching counts, and demo mode on its own database, all passed. Real database preserved.
 
 ## 16. File map
@@ -135,11 +138,22 @@ Real AI providers; any sending, publishing or posting; account connections and i
 | `agents/` | Ten bounded assistant roles, context, QA, manual/mock providers |
 | `governance/` | Incidents, data requests, risks, Kenya readiness items, hypotheses, support issues |
 | `services/` | Service packs, service records, demo data, showcase, pilot kit |
-| `templates/` | Pages (workspace, showcase, admin extras) |
+| `website/` | Public website: `content.py` (all copy and contact details, with review status), views, context |
+| `templates/` | Pages (workspace, website, showcase, admin extras) |
 | `tests/` | Committed test suite |
-| `docs/` | This book, playbooks, sales, delivery, admin, readiness, registers, build log |
+| `docs/` | This book, founder guide (`guide/`), playbooks, sales, delivery, admin, readiness, registers, build log |
 | `data/`, `demo_data/`, `.env`, `.venv/` | Local only, never committed |
 
 ## 17. Release notes (this release)
 
 Plan phases 0-6 and readiness phases A-I: committed tests; backup/restore/status commands (Windows file-lock fix); founder home; client workspace with lifecycle; billing and expenses; SOP governance; incidents, data requests, retention; service packs with five-level status; prospect showcase with guided tour on a separate demo database; assistant hardening; pilot kit; business library; registers and Kenya readiness gates; meeting prep and proposal drafts; acquisition, delivery and admin documents; pricing worksheet; launch readiness page.
+
+## 18. Public website (local preview, not published)
+
+**Routes (public preview mode only):** `/` home, `/services/`, `/services/whatsapp-conversion/`, `/services/b2b-leads/`, `/services/maps-reviews/` (add-on), `/how-it-works/`, `/about/`, `/faq/`, `/contact/`, `/demo/` and `/demo/tour/`. Receivables (`/services/receivables-admin/` and its demo page) returns "not found" until C-008 clears. In normal mode these return "not found" and `/` is the login-protected dashboard. Internal review page: `/site-content/` (login required).
+
+**Files:** `website/content.py` (every word of public copy, contact settings, launch blockers), `website/views.py`, `website/context.py`, `templates/website/`, `templates/showcase/` (now in the site style), `templates/workspace/site_content.html`, `core/middleware.py` (public paths, read-only, Content-Security-Policy blocking scripts, frames, outside assets and form posts), `tests/test_website.py`.
+
+**Awaiting your approval:** all content blocks (DRAFT), contact details (none set), form destination, privacy notice and consent text (counsel, C-002), legal name (C-012), founder bio, platform wording (C-006, C-007), hosting plan (D-008). Checklist: guide section 10.
+
+**Not implemented on purpose:** form submission, deployment, domain, analytics, any third-party service.

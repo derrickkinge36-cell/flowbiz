@@ -49,6 +49,12 @@ def launch_areas():
     add("Acquisition", "Sales documents", *_docs_status("sales"), link="/library/")
     add("Acquisition", "Demo showcase", NEEDS_DERRICK, "Built and tested on Linux. Run demo_reset on your PC and rehearse the talk track once.",
         "/library/sales/05_DEMO_SCRIPT.md")
+    from website import content as site
+    unapproved = [n for n, st, _ in site.all_blocks() if st not in (site.APPROVED, site.RETIRED)]
+    add("Acquisition", "Public website (local preview)", READY if not unapproved and site.contact_ready() else NEEDS_DERRICK,
+        f"{len(unapproved)} content block(s) not approved; contact details and form {'ready' if site.contact_ready() else 'not set'}; "
+        "not published", "/site-content/")
+    add("Acquisition", "Founder operating guide", *_docs_status("guide"), link="/library/guide/FOUNDER_OPERATING_GUIDE.md")
     d7 = Decision.objects.filter(ref="D-007").first()
     add("Commercial", "Pricing", READY if d7 and d7.status == "decided" else NEEDS_DERRICK,
         f"D-007: {d7.get_status_display() if d7 else 'not loaded'}", "/library/admin/01_PRICING_WORKSHEET.md")
