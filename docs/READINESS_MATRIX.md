@@ -43,7 +43,7 @@ The approval queue for Derrick is kept in docs/LAUNCH_BOOK.md (section "Open dec
 
 | Brief phase | Status | Notes |
 |---|---|---|
-| A Re-baseline and reliability | BUILT on Linux; Windows PARTIAL | Windows run 1 passed environment, DB, backup, migrate-on-copy, roles, checks; 2 tests failed on file locks, fixed in code; Windows re-run of all later code pending |
+| A Re-baseline and reliability | BUILT; VERIFIED on Linux and on Derrick's Windows PC | Windows run 2 (f431a54): 100 tests OK, backup, migrate, restore to copy, demo DB separation |
 | B Playbook and cockpit | BUILT (content DRAFT) | docs/playbook, /library/, registers in app, home links |
 | C Productised services | BUILT (packs DRAFT / receivables NEEDS PROFESSIONAL REVIEW) | docs/services, five-level status |
 | D Acquisition toolkit | BUILT (content DRAFT) | docs/sales, meeting prep, proposal draft, DRAFT templates |

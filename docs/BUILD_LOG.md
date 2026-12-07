@@ -267,6 +267,16 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **100 tests, OK**.
 **Windows:** pending: copy code to the PC, back up, migrate, run tests, restore to a copy.
 
+## Windows verification run 2 (Derrick's PC, 7 Dec 2026, code f431a54): PASSED
+
+Python 3.12.10, Django 5.2.20, PowerShell, existing .venv. Code obtained by cloning the private repo with Derrick's existing git sign-in to a temp folder and copying it in (excluding .git, .env, .env.example, data, demo_data, .venv; nothing deleted).
+- db_status ok; `backup_db` -> data\backups\flowbiz-20261207-142302.sqlite3 (integrity ok).
+- `migrate` applied all new migrations (through services 0003). setup_roles, seed_services, seed_registers (8 decisions, 10 risks, 4 hypotheses, 13 readiness items), seed_service_packs (4 packs; receivables NEEDS PROFESSIONAL REVIEW; none approved).
+- `check`: no issues. `check --deploy`: only the 4 expected HTTPS warnings.
+- `python manage.py test tests` -> **100 tests, OK** (162.9 s). The Windows file-lock fix is confirmed.
+- `restore_db` to a copy: integrity ok, counts match backup=True; live database untouched.
+- Demo mode in a separate process: uses demo_data\flowbiz-demo.sqlite3; all demo records synthetic. Normal mode afterwards: real DB intact, 0 unapplied migrations, user count unchanged.
+
 ## Next
 Windows verification of everything after Plan Phase 1, then Derrick's open decisions (Launch Book section 12). Stage 4 (paying pilots) follows those decisions.
 

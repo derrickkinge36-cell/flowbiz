@@ -108,7 +108,7 @@ Ten bounded roles, one role per task, manual or mock provider only. Each task re
 | 10 | Contact details, bio and claims on landing/profile copy | Nothing public until approved | sales/10 |
 | 11 | AI provider (D-005) | Stays disabled until decided and C-004 answered | INTEGRATIONS_AND_DEPLOYMENT.md |
 | 12 | Hosting (D-008) | Stays local | Deployment plan template |
-| 13 | Rehearse the demo on your PC | Showcase marked NEEDS DERRICK until then | sales/05 |
+| 13 | Rehearse the demo on your PC (demo database already built there) | Showcase marked NEEDS DERRICK until then | sales/05 |
 | 14 | Off-laptop encrypted backup location | Backup marked ready only with recent backups | Section 7 |
 
 ## 13. Top risks
@@ -122,7 +122,7 @@ Real AI providers; any sending, publishing or posting; account connections and i
 ## 15. Verification (7 Dec 2026)
 
 **Linux (cloud sandbox, Python 3.13, Django 5.2.20):** `python manage.py test tests` -> 100 tests, OK. Manual checks: demo mode refuses the operational DB and admin; showcase and tour screenshots at desktop and phone width; pricing worksheet recalculated with 0 formula errors; migrations exercised on a scratch database after a backup.
-**Windows (Derrick's PC, Python 3.12.10):** run 1 on the Plan Phase 1 code: environment, database status, backup, migrate-on-copy, roles and Django checks passed; 2 of 40 tests failed on Windows file locks. Fixed in code; the fix and everything after Plan Phase 1 still need a Windows run (copy code, back up, migrate, test, restore to a copy).
+**Windows (Derrick's PC, Python 3.12.10):** run 1 found a file-lock bug in backup/restore (fixed). Run 2 on this release (f431a54): backup, migrations, seeds, Django checks, 100 tests OK, restore to a copy with matching counts, and demo mode on its own database, all passed. Real database preserved.
 
 ## 16. File map
 
