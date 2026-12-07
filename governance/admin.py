@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from core.admin_tools import AuditedModelAdmin, TransitionAdminMixin
 
-from .models import DataRequest, Incident, Risk
+from .models import ComplianceItem, Experiment, SupportIssue, DataRequest, Incident, Risk
 
 
 @admin.register(Incident)
@@ -34,3 +34,26 @@ class DataRequestAdmin(TransitionAdminMixin, AuditedModelAdmin):
 class RiskAdmin(AuditedModelAdmin):
     list_display = ("ref", "title", "likelihood", "impact", "status", "owner", "review_on")
     list_filter = ("status", "likelihood", "impact")
+
+
+@admin.register(ComplianceItem)
+class ComplianceItemAdmin(AuditedModelAdmin):
+    list_display = ("ref", "area", "status", "checked_on", "professional", "deadline", "workflows", "blocks")
+    list_filter = ("status", "blocks", "area")
+    search_fields = ("ref", "question", "area")
+
+    @admin.display(description="Affects")
+    def workflows(self, obj):
+        return ", ".join(obj.affected_workflows or [])
+
+
+@admin.register(Experiment)
+class ExperimentAdmin(AuditedModelAdmin):
+    list_display = ("ref", "status", "confidence", "owner", "next_review")
+    list_filter = ("status", "confidence")
+
+
+@admin.register(SupportIssue)
+class SupportIssueAdmin(AuditedModelAdmin):
+    list_display = ("client", "raised_on", "category", "status", "owner")
+    list_filter = ("status", "category", "client")

@@ -3,7 +3,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from core.models import BaseRecord
+from core.models import Confidence, BaseRecord
 
 
 class KnowledgeItem(BaseRecord):
@@ -67,6 +67,8 @@ class Decision(BaseRecord):
     rationale = models.TextField(blank=True)
     affects = models.CharField(max_length=255, blank=True)
     review_on = models.DateField(null=True, blank=True)
+    source = models.CharField(max_length=255, blank=True, help_text="Where the evidence for this decision is.")
+    confidence = models.CharField(max_length=10, choices=Confidence.choices, default=Confidence.UNKNOWN)
 
     class Meta:
         ordering = ["ref"]

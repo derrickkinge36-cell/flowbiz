@@ -196,6 +196,12 @@ class Lead(BaseRecord):
     proposal_approval = models.ForeignKey("core.ApprovalRequest", null=True, blank=True, on_delete=models.SET_NULL,
                                           help_text="Approval for the exact proposal to be sent.")
     outcome_reason = models.TextField(blank=True)
+    loss_reason = models.CharField(max_length=20, blank=True, choices=[
+        ("no_need", "No real need"), ("timing", "Bad timing"), ("budget", "No budget"), ("diy", "Will do it themselves"),
+        ("competitor", "Chose another provider"), ("no_response", "Stopped responding"), ("not_fit", "Not a fit for us"),
+        ("trust", "Trust / data concerns"), ("other", "Other (see outcome reason)")])
+    qualification_score = models.PositiveSmallIntegerField(null=True, blank=True, editable=False,
+                                                           help_text="Count of qualification signals recorded (0-6). Not a forecast.")
 
     class Meta:
         ordering = ["next_action_due", "-updated_at"]
@@ -222,6 +228,16 @@ class Lead(BaseRecord):
             ap = self.proposal_approval
             if not ap or ap.status != ap.Status.EXECUTED:
                 raise TransitionError("Approve the exact proposal, recipient and channel, then record that a human sent it.")
+        if to_state == S.LOST and not self.loss_reason:
+            raise TransitionError("Pick a loss reason first (it feeds the learning register).")
+
+    QUAL_FIELDS = ("pain", "urgency", "buyer", "budget_signal", "current_workaround", "frequency")
+
+    def save(self, *args, **kwargs):
+        self.qualification_score = sum(1 for f in self.QUAL_FIELDS if (getattr(self, f) or "").strip())
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = list(set(kwargs["update_fields"]) | {"qualification_score"})
+        super().save(*args, **kwargs)
 
     def move_to(self, to_state, actor, reason):
         old_stage = self.stage

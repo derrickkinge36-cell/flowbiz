@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block title %}{{ title }} | FLOWBIZ{% endblock %}
+{% block extrastyle %}{{ block.super }}<style>.fb-doc{max-width:900px}.fb-doc table{margin:.5rem 0 1rem}.fb-doc td,.fb-doc th{vertical-align:top}.fb-doc li{list-style:disc;margin-left:1.2rem}.fb-doc ol li{list-style:decimal}.fb-table{overflow-x:auto}@media print{#header,.breadcrumbs,.fb-noprint{display:none}}</style>{% endblock %}
+{% block content %}
+<p class="fb-noprint"><a href="{% url 'library_index' %}">Business library</a> / {{ rel }} &middot; <strong>Status: {{ status }}</strong> &middot; Print with Ctrl+P</p>
+<div class="fb-doc">{{ body }}</div>
+{% endblock %}

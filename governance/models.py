@@ -3,7 +3,9 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from core.models import BaseRecord, audit
+from django.core.exceptions import ValidationError
+
+from core.models import BaseRecord, Confidence, audit
 from core.workflow import TransitionError, transition
 
 PAUSE_CATEGORIES = {"misdelivery", "wrong_recipient", "loss_theft", "unauthorised_access", "client_instruction"}
@@ -161,9 +163,127 @@ class Risk(BaseRecord):
                                                                       ("closed", "Closed")])
     owner = models.CharField(max_length=60, default="Derrick")
     review_on = models.DateField(null=True, blank=True)
+    source = models.CharField(max_length=255, blank=True)
+    confidence = models.CharField(max_length=10, choices=Confidence.choices, default=Confidence.UNKNOWN)
+    rationale = models.TextField(blank=True)
 
     class Meta:
         ordering = ["ref"]
 
     def __str__(self):
         return f"{self.ref} {self.title} [{self.likelihood}/{self.impact}]"
+
+
+WORKFLOWS = [("real_client_data", "Processing real client data"), ("receivables_launch", "Selling/running receivables follow-up"),
+             ("live_ai_provider", "Live AI provider"), ("external_marketing", "External marketing / outreach workflow"),
+             ("billing", "FLOWBIZ invoicing and tax"), ("platform_use", "Client WhatsApp/Google platform work"),
+             ("business_setup", "FLOWBIZ business setup")]
+
+
+class ComplianceItem(BaseRecord):
+    """Kenya readiness question. A record of what was checked, not a legal opinion."""
+    class Status(models.TextChoices):
+        UNREVIEWED = "unreviewed", "Unreviewed"
+        NEEDS_COUNSEL = "needs_counsel", "Needs counsel / professional"
+        ACTION_DUE = "action_due", "Action due"
+        CLEARED = "cleared", "Cleared by named professional"
+        NOT_APPLICABLE = "not_applicable", "Not applicable (professional confirmed)"
+
+    ref = models.CharField(max_length=12, unique=True)
+    question = models.TextField()
+    area = models.CharField(max_length=60)
+    owner = models.CharField(max_length=60, default="Derrick")
+    sources = models.TextField(blank=True, help_text="Official source URLs, one per line.")
+    checked_on = models.DateField(null=True, blank=True, help_text="Date someone read the current official source.")
+    source_notes = models.TextField(blank=True, help_text="What the source says (quoted or summarised). Not a conclusion.")
+    applicability = models.TextField(blank=True, help_text="How it might apply to FLOWBIZ. Hypothesis until a professional confirms.")
+    evidence = models.TextField(blank=True, help_text="Professional's written advice reference, filing receipt, etc.")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.UNREVIEWED)
+    professional = models.CharField(max_length=160, blank=True, help_text="Name and firm of the professional who cleared it.")
+    deadline = models.DateField(null=True, blank=True)
+    affected_workflows = models.JSONField(default=list, help_text="Keys from: " + ", ".join(k for k, _ in WORKFLOWS))
+    blocks = models.BooleanField(default=True, help_text="Unresolved item blocks its workflows from READY.")
+    next_review = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["ref"]
+
+    def __str__(self):
+        return f"{self.ref} {self.area}: {self.get_status_display()}"
+
+    @property
+    def resolved(self):
+        return self.status in (self.Status.CLEARED, self.Status.NOT_APPLICABLE)
+
+    def clean(self):
+        if self.resolved and not (self.professional.strip() and self.evidence.strip()):
+            raise ValidationError("Only a named professional can clear an item: record their name and the evidence.")
+        bad = [w for w in self.affected_workflows or [] if w not in dict(WORKFLOWS)]
+        if bad:
+            raise ValidationError(f"Unknown workflow keys: {', '.join(bad)}")
+
+
+def blocked_workflows():
+    """{workflow_key: [open blocking items]}."""
+    out = {k: [] for k, _ in WORKFLOWS}
+    for item in ComplianceItem.objects.filter(blocks=True):
+        if not item.resolved:
+            for w in item.affected_workflows or []:
+                out.setdefault(w, []).append(item)
+    return out
+
+
+class Experiment(BaseRecord):
+    class Status(models.TextChoices):
+        UNTESTED = "untested", "Untested hypothesis"
+        TESTING = "testing", "Being tested"
+        SUPPORTED = "supported", "Supported by evidence"
+        NOT_SUPPORTED = "not_supported", "Not supported"
+        INCONCLUSIVE = "inconclusive", "Inconclusive"
+
+    ref = models.CharField(max_length=12, unique=True)
+    hypothesis = models.TextField()
+    evidence_so_far = models.TextField(blank=True, help_text="Facts only, with sources (interview ids, records).")
+    source = models.CharField(max_length=255, blank=True)
+    confidence = models.CharField(max_length=10, choices=Confidence.choices, default=Confidence.UNKNOWN)
+    next_test = models.TextField(blank=True)
+    result = models.TextField(blank=True)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.UNTESTED)
+    owner = models.CharField(max_length=60, default="Derrick")
+    next_review = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["ref"]
+
+    def __str__(self):
+        return f"{self.ref} [{self.get_status_display()}]"
+
+    def clean(self):
+        if self.status == self.Status.SUPPORTED and not self.evidence_so_far.strip():
+            raise ValidationError("A hypothesis can only be marked supported with recorded evidence.")
+
+
+class SupportIssue(BaseRecord):
+    """Client question, problem or request logged during delivery."""
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        WAITING = "waiting_client", "Waiting on client"
+        RESOLVED = "resolved", "Resolved"
+
+    client = models.ForeignKey("clients.Client", on_delete=models.PROTECT, related_name="support_issues")
+    raised_on = models.DateField(default=timezone.localdate)
+    raised_by = models.CharField(max_length=120, help_text="Role, not personal details.")
+    summary = models.TextField()
+    category = models.CharField(max_length=30, choices=[("question", "Question"), ("problem", "Problem"), ("change", "Change request"),
+                                                         ("complaint", "Complaint"), ("access", "Access")], default="question")
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.OPEN)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    resolution = models.TextField(blank=True)
+    resolved_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "-raised_on"]
+
+    def clean(self):
+        if self.status == self.Status.RESOLVED and not self.resolution.strip():
+            raise ValidationError("Record how it was resolved.")

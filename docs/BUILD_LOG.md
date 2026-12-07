@@ -183,5 +183,24 @@ See docs/INFRASTRUCTURE_GAP_MATRIX.md. PC code matched GitHub main; PC is not a 
 **Linux:** `python manage.py test tests` -> **75 tests, OK** (7 new).
 **Windows:** not yet run for this phase.
 
+## Full Business Readiness brief received (7 Dec 2026, 11:00 UTC)
+
+Derrick's expanded brief supersedes the Infrastructure Completion Plan. Plan phases 0-6 above stay as built; docs/READINESS_MATRIX.md maps them to the brief's phases A-I. Work continues from commit 712a555. No work was discarded.
+
+## Brief Phase B: Business playbook and registers (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:**
+- docs/playbook/: strategy brief (mission, positioning hypotheses, catalogue, problem statements, alternatives, exclusions), candidate ICP sheets with evidence requirements, discovery interview guide, founder weekly rhythm, role map with delegation triggers, brand voice and claims guide. All DRAFT.
+- Business library in the app (`/library/`): lists docs by section with their Status line; renders Markdown safely (all text escaped; path traversal refused; login required). Printable.
+- Registers in the app: Decision and Risk gain source, confidence (and rationale for risks). New ComplianceItem (Kenya readiness: sources, checked date, source notes, applicability, evidence, status, named professional, deadline, affected workflows, next review) and Experiment (hypotheses; "supported" needs evidence). New SupportIssue (client questions and problems).
+- `seed_registers` now also loads hypotheses (H-) and 13 readiness items. Three items record what the official BRS, ODPC and KRA pages said on 7 Dec 2026 (read by Claude; not legal conclusions). Notable: the ODPC guidance note lists "direct marketing" among sectors that must register regardless of size (C-001, needs counsel).
+- Gate: a real-client pilot cannot start while any blocking readiness item for real client data (or receivables launch) is unresolved. Clearing an item needs a named professional and evidence.
+- Lead: structured loss reason (required to mark lost) and a qualification signal count (0-6, not a forecast).
+
+**Migrations:** crm 0003, knowledge 0003, governance 0002 (all additive).
+
+**Linux:** `python manage.py test tests` -> **82 tests, OK**.
+**Windows:** Remote Control session started 11:04 UTC for Plan Phase 1 checks on the PC's current code; results pending.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

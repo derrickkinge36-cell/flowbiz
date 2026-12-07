@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 
+from core.library import library_doc, library_index
 from core.views import dashboard, review_queue
 from core.workspace_views import billing_report, client_workspace, knowledge_history, lead_summary, retention_queue
 from reports.views import report_download
@@ -19,6 +20,8 @@ urlpatterns = [
     path("retention/", retention_queue, name="retention_queue"),
     path("billing/", billing_report, name="billing_report"),
     path("reports/<uuid:pk>/download/", report_download, name="report_download"),
+    path("library/", library_index, name="library_index"),
+    path("library/<path:rel>", library_doc, name="library_doc"),
     path("demo/", showcase_home, name="showcase_home"),
     path("demo/<slug:code>/", showcase_service, name="showcase_service"),
     path("admin/", admin.site.urls),

@@ -359,6 +359,12 @@ class PilotBrief(BaseRecord):
                         missing.append("reason counsel review is not required")
                     if self.service.code == "receivables-admin" and self.counsel_review != self.Counsel.DONE:
                         missing.append("Kenyan legal view for receivables (C-008)")
+                    from governance.models import blocked_workflows
+                    blocked = blocked_workflows()
+                    keys = ["real_client_data"] + (["receivables_launch"] if self.service.code == "receivables-admin" else [])
+                    open_refs = sorted({i.ref for k in keys for i in blocked.get(k, [])})
+                    if open_refs:
+                        missing.append("readiness items not cleared by a professional: " + ", ".join(open_refs))
                     if missing:
                         raise TransitionError("Cannot start: " + "; ".join(missing) + ".")
             if to == S.CLOSED:

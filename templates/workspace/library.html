@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Business library | FLOWBIZ{% endblock %}
+{% block content %}
+<h1>Business library</h1>
+<p>Playbooks, templates and checklists. Status shows what is approved. Anything not APPROVED is a draft for Derrick: do not send or publish it as final.</p>
+{% for s in sections %}{% if s.docs %}
+<h2>{{ s.label }}</h2>
+<table><thead><tr><th scope="col">Document</th><th scope="col">Status</th></tr></thead><tbody>
+{% for d in s.docs %}<tr><td><a href="{% url 'library_doc' d.rel %}">{{ d.title }}</a></td><td>{{ d.status }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}{% endfor %}
+{% endblock %}

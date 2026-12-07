@@ -5,14 +5,15 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from governance.models import Risk
+from governance.compliance_seed import ITEMS
+from governance.models import ComplianceItem, Experiment, Risk
 from knowledge.models import Decision
 
 
 def rows(path):
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) > 3 and re.match(r"^[DR]-\d{3}$", cells[0]):
+        if len(cells) > 3 and re.match(r"^[DRH]-\d{3}$", cells[0]):
             yield cells
 
 
@@ -34,4 +35,15 @@ class Command(BaseCommand):
             _, made = Risk.objects.get_or_create(ref=c[0], defaults={"title": c[1], "likelihood": c[2][:1] or "M", "impact": c[3][:1] or "M",
                                                                        "mitigation": c[4], "status": "designed" if "Designed" in c[5] else "open"})
             r += made
-        self.stdout.write(self.style.SUCCESS(f"Added {d} decisions and {r} risks (existing ones untouched)."))
+        x = 0
+        for c in rows(base / "experiments.md"):
+            _, made = Experiment.objects.get_or_create(ref=c[0], defaults={"hypothesis": c[1], "evidence_so_far": "" if c[2].lower().startswith("none") else c[2],
+                                                                             "next_test": c[4] if len(c) > 4 else ""})
+            x += made
+        k = 0
+        for item in ITEMS:
+            item = dict(item)
+            wf = item.pop("workflows")
+            _, made = ComplianceItem.objects.get_or_create(ref=item.pop("ref"), defaults={**item, "affected_workflows": wf})
+            k += made
+        self.stdout.write(self.style.SUCCESS(f"Added {d} decisions, {r} risks, {x} hypotheses and {k} readiness items (existing ones untouched)."))

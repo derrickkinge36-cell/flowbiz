@@ -55,10 +55,10 @@ class PipelineEventInline(admin.TabularInline):
 
 @admin.register(Lead)
 class LeadAdmin(TransitionAdminMixin, AuditedModelAdmin):
-    list_display = ("organisation", "service", "stage", "days_in_stage", "next_action", "next_action_due", "confidence", "is_synthetic")
-    list_filter = ("stage", "service", "confidence", "is_synthetic")
+    list_display = ("organisation", "service", "stage", "days_in_stage", "qualification_score", "next_action", "next_action_due", "source", "loss_reason", "is_synthetic")
+    list_filter = ("stage", "service", "confidence", "loss_reason", "source", "is_synthetic")
     search_fields = ("organisation__name", "next_action")
-    readonly_fields = ("stage", "stage_changed_at", "summary_link")
+    readonly_fields = ("stage", "stage_changed_at", "qualification_score", "summary_link")
     inlines = [PipelineEventInline]
 
     @admin.display(description="Discovery summary")

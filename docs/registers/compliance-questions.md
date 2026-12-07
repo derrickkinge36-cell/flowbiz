@@ -1,5 +1,8 @@
 # Legal and compliance questions register
 
+Status: REFERENCE
+The live register is now in the app (Admin > Governance > Compliance items, loaded by `seed_registers` from governance/compliance_seed.py), with sources, checked dates and statuses. This file is the original list.
+
 Nothing here is legal advice. Each item needs the official source checked and, where marked, qualified Kenyan counsel. "Checked" stays blank until someone actually reads the current official source.
 
 | ID | Question | Area | Official source to check | Checked | Owner | Counsel status |
