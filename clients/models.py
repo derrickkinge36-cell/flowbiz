@@ -206,3 +206,43 @@ class BillingItem(BaseRecord):
 
     def __str__(self):
         return f"{self.client} {self.invoice_reference or self.description} {self.currency} {self.amount}"
+
+
+class Expense(BaseRecord):
+    """FLOWBIZ's own business expenses, entered by a human for the accountant. Not a ledger; no tax conclusions."""
+    class Category(models.TextChoices):
+        TOOLS = "tools", "Software and tools"
+        PHONE_DATA = "phone_data", "Phone and data"
+        TRANSPORT = "transport", "Transport"
+        PROFESSIONAL = "professional", "Professional fees (legal, accounting)"
+        REGISTRATION = "registration", "Registration, permits, licences"
+        CONTRACTOR = "contractor", "Contractors"
+        EQUIPMENT = "equipment", "Equipment"
+        MARKETING = "marketing", "Marketing materials"
+        OTHER = "other", "Other"
+
+    spent_on = models.DateField()
+    supplier = models.CharField(max_length=160)
+    description = models.CharField(max_length=255)
+    category = models.CharField(max_length=20, choices=Category.choices)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, default="KES")
+    paid_from = models.CharField(max_length=60, help_text="e.g. 'M-Pesa (personal)', 'business account'. Never account numbers.")
+    receipt_reference = models.CharField(max_length=160, blank=True, help_text="Where the receipt or eTIMS invoice is kept.")
+    client = models.ForeignKey(Client, null=True, blank=True, on_delete=models.PROTECT, related_name="expenses",
+                               help_text="Only if the cost is for one client's work.")
+    tax_note = models.CharField(max_length=255, blank=True, help_text="Question for the accountant (e.g. VAT on this receipt?). Not a conclusion.")
+    checked_by_accountant = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-spent_on"]
+
+    def __str__(self):
+        return f"{self.spent_on} {self.supplier} {self.currency} {self.amount}"
+
+    def clean(self):
+        import re
+        if re.search(r"\d{8,}", self.paid_from or ""):
+            raise ValidationError("Do not store account or card numbers. Describe the source instead.")
+        if self.amount is not None and self.amount <= 0:
+            raise ValidationError("Enter a positive amount.")

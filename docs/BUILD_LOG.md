@@ -234,5 +234,13 @@ App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links 
 **Linux:** `python manage.py test tests` -> **90 tests, OK**.
 **Windows:** not yet run for this phase.
 
+## Brief Phase F: Commercial and admin readiness (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** docs/admin/FLOWBIZ_pricing_and_capacity_worksheet.xlsx (Assumptions, Pricing, Scenarios; 71 formulas, all visible; money inputs start at 0; hours are labelled placeholders; tax/fee rate is a placeholder for the accountant; recalculated with LibreOffice: 0 errors; formulas spot-checked with test inputs, then the test copy was discarded). New Expense register (human-entered; refuses anything that looks like an account number; receipt reference; accountant question field; "checked by accountant"). Billing page gains a monthly admin prep section (quotes/invoices issued that month, expenses by category, missing receipts, links). CSV export for accountant uses the existing admin export action. Checklists (NEEDS PROFESSIONAL REVIEW): business registration (with what the BRS page lists, read 7 Dec 2026), eTIMS and accountant questions (with what the KRA eTIMS page says), monthly close, bank and payment setup. Nothing chooses a legal form, files, opens accounts or moves money.
+
+**Migrations:** clients 0004 (Expense table; additive).
+**Linux:** `python manage.py test tests` -> **93 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

@@ -5,4 +5,11 @@
 <h2>Totals by status</h2><table><tr><th>Status</th><th>Currency</th><th>Count</th><th>Amount</th></tr>{% for s, c, n, a in totals %}<tr><td>{{ s }}</td><td>{{ c }}</td><td>{{ n }}</td><td>{{ a }}</td></tr>{% empty %}<tr><td colspan="4">No billing items</td></tr>{% endfor %}</table>
 <h2>Items</h2><table><tr><th>Client</th><th>Kind</th><th>Ref</th><th>Amount</th><th>Due</th><th>Status</th><th>Status source</th><th>Overdue days</th></tr>
 {% for b in items %}<tr><td>{{ b.client }}</td><td>{{ b.get_kind_display }}</td><td><a href="{% url 'admin:clients_billingitem_change' b.pk %}">{{ b.invoice_reference|default:"-" }}</a></td><td>{{ b.currency }} {{ b.amount }}</td><td>{{ b.due_on|default:"" }}</td><td>{{ b.get_status_display }}</td><td>{{ b.payment_status_source }} {{ b.payment_status_on|default:"" }}</td><td>{{ b.days_overdue }}</td></tr>{% endfor %}</table>
+<h2>Monthly admin prep: {{ month }}</h2>
+<form method="get" class="noprint"><label>Month <input type="month" name="month" value="{{ month }}"></label> <button type="submit">Show</button></form>
+<p>For the accountant. Export expenses and billing items as CSV from the admin lists (select rows, action "Export selected to CSV"). No tax conclusions here.</p>
+<h3>Quotes and invoices issued this month ({{ month_items|length }})</h3><ul>{% for b in month_items %}<li>{{ b.get_kind_display }} {{ b.invoice_reference|default:"-" }}: {{ b.currency }} {{ b.amount }} ({{ b.get_status_display }})</li>{% empty %}<li>None</li>{% endfor %}</ul>
+<h3>Expenses by category</h3><table><tr><th>Category</th><th>Currency</th><th>Count</th><th>Amount</th></tr>{% for c, cur, n, a in exp_totals %}<tr><td>{{ c }}</td><td>{{ cur }}</td><td>{{ n }}</td><td>{{ a }}</td></tr>{% empty %}<tr><td colspan="4">No expenses recorded for this month</td></tr>{% endfor %}</table>
+<p>{% if no_receipt %}<strong>{{ no_receipt|length }} expense(s) without a receipt reference.</strong>{% else %}All expenses this month have a receipt reference.{% endif %}
+<a href="{% url 'admin:clients_expense_changelist' %}">Expenses</a> · <a href="{% url 'admin:clients_expense_add' %}">Add expense</a> · <a href="{% url 'library_doc' 'admin/04_MONTHLY_CLOSE.md' %}">Monthly close checklist</a></p>
 {% endblock %}

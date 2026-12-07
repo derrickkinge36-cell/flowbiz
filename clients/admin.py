@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from core.admin_tools import AuditedModelAdmin, TransitionAdminMixin
 
-from .models import BillingItem, Client, DataAsset, ScopeVersion
+from .models import BillingItem, Client, DataAsset, Expense, ScopeVersion
 
 
 class ScopeInline(admin.StackedInline):
@@ -59,3 +59,11 @@ class DataAssetAdmin(AuditedModelAdmin):
 class BillingItemAdmin(AuditedModelAdmin):
     list_display = ("client", "kind", "invoice_reference", "description", "currency", "amount", "due_on", "status", "payment_status_source", "days_overdue")
     list_filter = ("kind", "status")
+
+
+@admin.register(Expense)
+class ExpenseAdmin(AuditedModelAdmin):
+    list_display = ("spent_on", "supplier", "category", "currency", "amount", "paid_from", "receipt_reference", "checked_by_accountant")
+    list_filter = ("category", "checked_by_accountant", "spent_on")
+    date_hierarchy = "spent_on"
+    search_fields = ("supplier", "description")

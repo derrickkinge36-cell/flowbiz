@@ -86,8 +86,24 @@ def billing_report(request):
         totals.setdefault((b.get_status_display(), b.currency), [0, 0])
         totals[(b.get_status_display(), b.currency)][0] += 1
         totals[(b.get_status_display(), b.currency)][1] += b.amount
+    from clients.models import Expense
+    today = timezone.localdate()
+    month = request.GET.get("month") or f"{today:%Y-%m}"
+    try:
+        y, m = (int(x) for x in month.split("-"))
+    except ValueError:
+        y, m = today.year, today.month
+    exp = Expense.objects.filter(spent_on__year=y, spent_on__month=m)
+    by_cat = {}
+    for e in exp:
+        by_cat.setdefault((e.get_category_display(), e.currency), [0, 0])
+        by_cat[(e.get_category_display(), e.currency)][0] += 1
+        by_cat[(e.get_category_display(), e.currency)][1] += e.amount
+    month_items = items.filter(issued_on__year=y, issued_on__month=m)
     return render(request, "workspace/billing.html", {"items": items, "totals": sorted((k[0], k[1], v[0], v[1]) for k, v in totals.items()),
-                                                      "today": timezone.localdate()})
+                                                      "today": today, "month": f"{y:04d}-{m:02d}", "expenses": exp,
+                                                      "exp_totals": sorted((k[0], k[1], v[0], v[1]) for k, v in by_cat.items()),
+                                                      "no_receipt": exp.filter(receipt_reference=""), "month_items": month_items})
 
 
 def backup_age_days():
