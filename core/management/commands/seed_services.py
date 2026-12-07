@@ -52,6 +52,19 @@ SERVICES = [
 
 
 DRAFT_KNOWLEDGE = [
+    ("sales-referral-ask", "Sales: ask a contact for a warm referral", None, "template",
+     "Hi [name], hope you're well. I've started FLOWBIZ, helping small businesses follow up on enquiries and admin more consistently. "
+     "Do you know one or two business owners who struggle with [problem]? If so, would you be happy to ask them if I can get in touch? No pressure at all."),
+    ("sales-first-contact-intro", "Sales: first contact after an introduction", None, "template",
+     "Hello [name], [introducer] suggested I get in touch. I'm Derrick from FLOWBIZ. I'm speaking with [sector] owners about how they handle "
+     "[problem], and I'd value your view. Would a 20-minute call or visit next week work for you?"),
+    ("sales-follow-up-once", "Sales: single follow-up", None, "template",
+     "Hello [name], just following up on my note from [day]. Happy to work around your schedule, or leave it if now isn't a good time."),
+    ("sales-discovery-invite", "Sales: discovery invitation", None, "template",
+     "Thanks, [name]. To make the most of your time, I'd like to understand how [process] works today. Would [day/time] or [day/time] suit you? "
+     "30-40 minutes. Nothing to prepare."),
+    ("sales-post-meeting-recap", "Sales: post-meeting thank-you and recap", None, "template",
+     "Thank you for your time today, [name]. What I heard: [2-3 points]. Next step we agreed: [step, owner, date]. If I got anything wrong, please tell me."),
     ("receivables-reminder-neutral", "Receivables: neutral first reminder", "receivables-admin", "template",
      "Hello {debtor_name}, this is a friendly note from {business_name}. Our records show invoice {invoice_ref} "
      "for {currency} {amount} was due on {due_date}. If you have already paid, thank you, and please ignore this message. "

@@ -217,5 +217,14 @@ Derrick's expanded brief supersedes the Infrastructure Completion Plan. Plan pha
 **Failed on Windows:** tests 38/40. Two backup/restore tests errored with WinError 32 when deleting temp files: `with sqlite3.connect(...)` does not close connections, and Windows keeps the file locked. Restore-to-copy step not run (stop rule).
 **Fix (Linux-verified, Windows re-run pending):** new core/sqlite_util.py (`opened`, `copy_db`) closes every connection; backup_db, restore_db, db_status and the test use it. New regression test checks every connection the restore path opens is closed and the files can be deleted.
 
+## Brief Phase D: Client acquisition toolkit (7 Dec 2026): BUILT, VERIFIED ON LINUX
+
+**Built:** docs/sales/: research checklist with permitted/forbidden sources and a DRAFT ICP scoring matrix; nine message templates (referral ask, intro request, first contact, published-channel first contact gated on C-003/C-005, single follow-up, discovery invitation, agenda, recap, close the loop); meeting prep guide; four one-page service sheets (generated with the playbooks; receivables marked not offered); 10-15 minute demo talk track; proposal template; one-month pilot brief template; objections/FAQ; case-study template requiring written permission and client-record evidence; landing page and capability profile copy with [APPROVE] placeholders (local only).
+App: meeting prep brief per lead (`/leads/<id>/prep/`: sourced facts with links and access dates, inferences, unsourced-fact warning, conversations, questions, service intake, disqualifiers, objections). Proposal draft per lead (`/leads/<id>/proposal/`: from lead and pack; all terms and price "TBD - Derrick to decide"; professional-review banner; nothing sent). Five sales templates seeded as DRAFT knowledge items by `seed_services`.
+
+**Migrations:** none.
+**Linux:** `python manage.py test tests` -> **88 tests, OK**.
+**Windows:** not yet run for this phase.
+
 ## Next: Stage 4 (two paying pilots)
 Not a build stage. Needs Derrick's decisions: pilot service and niche, ICP, price, scope, duration, success criteria, approvers, legal view on receivables, privacy terms. The app is ready to record discovery and run pilots manually.

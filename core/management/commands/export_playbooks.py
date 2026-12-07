@@ -33,4 +33,19 @@ class Command(BaseCommand):
             lines += [f"| {m['name']} | {m['definition']} | {m['unit']} | {m['denominator']} |" for m in pack["metric_definitions"]]
             lines += ["", "## Proposal scope paragraph (draft)", "", PROPOSAL_SCOPE[code], "", "## Open decisions", "", OPEN, ""]
             (out / f"{i:02d}_{code}.md").write_text("\n".join(lines), encoding="utf-8")
-        self.stdout.write(self.style.SUCCESS(f"Wrote {len(PACKS)} playbooks to {out}"))
+        sales = Path(settings.BASE_DIR) / "docs" / "sales"
+        sales.mkdir(parents=True, exist_ok=True)
+        for i, (code, pack) in enumerate(PACKS.items(), 1):
+            metrics = ", ".join(m["name"].lower() for m in pack["metric_definitions"])
+            lines = [f"# {TITLES[code]}", "", f"Status: {STATUS[code]}", "",
+                     "One-page service sheet. DRAFT wording: do not hand out until Derrick approves it. Price: to be agreed.", "",
+                     "## Is this you?", "", pack["ideal_fit"], "", "## What FLOWBIZ does", "", pack["summary"], "",
+                     "## How it works", "", pack["workflow_summary"], "", "## You get", "", pack["deliverables"], "",
+                     "## You stay in control", "", pack["human_roles"] + " Nothing is sent without approval, and a human sends it.", "",
+                     "## We measure", "", f"A baseline first, then: {metrics}. Counted from your own records.", "",
+                     "## We don't do", "", pack["exclusions"], "", "## What we do not promise", "", pack["not_promised"], "",
+                     "## Next step", "", "A 30-minute conversation about how this works in your business today. [Contact details: Derrick to approve.]", ""]
+            if code == "receivables-admin":
+                lines.insert(4, "**Not offered until qualified Kenyan legal review is complete (C-008).**\n")
+            (sales / f"04_{i}_onepager_{code}.md").write_text("\n".join(lines), encoding="utf-8")
+        self.stdout.write(self.style.SUCCESS(f"Wrote {len(PACKS)} playbooks to {out} and {len(PACKS)} one-pagers to {sales}"))
